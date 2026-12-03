@@ -38,15 +38,22 @@ yarn test     # builds again, then runs the Jest tests in lib/test
 
 `yarn test` also runs the Zapier schema validation on the full app definition, so a schema error fails before it reaches a deploy.
 
-The [Zapier CLI](https://docs.zapier.com/platform/build-cli/overview) adds a local check of the app structure. `npx` runs the CLI with no global install. Version 17.4.0 matches `zapier-platform-core` in `package.json`.
+The [Zapier Platform CLI](https://docs.zapier.com/integrations/build-cli/overview) adds a local check of the app structure. Its npm package is `zapier-platform-cli`. Since version 19, its command is `zapier-platform`, and the old `zapier` command is gone. CLI 19.3.0 needs Node.js 22 or later.
+
+Use the CLI version that is the same as `zapier-platform-core` in `package.json`. The commands below use 19.3.0. When `zapier-platform-core` changes, change the CLI version in this file and in [the guide](docs/build-a-trigger-and-an-action.md#8-run-it-against-your-own-account) too. `npx` runs the CLI with no global install:
 
 ```bash
-npx --yes --package zapier-platform-cli@17.4.0 zapier validate --without-style
+npx --yes --package zapier-platform-cli@19.3.0 zapier-platform --version
+npx --yes --package zapier-platform-cli@19.3.0 zapier-platform validate --without-style
 ```
+
+The first command shows the CLI version and the `zapier-platform-core` version of the app. The second command checks the app structure on your computer. Neither command needs a Zapier login.
+
+To release the app, a maintainer installs the CLI one time with `npm install --global zapier-platform-cli@19.3.0` and signs in with `zapier-platform login`. The [README](README.md#release) has the release steps.
 
 ### Run the Zapier app against your own account
 
-`zapier invoke` runs one trigger, action or search on your computer, against the real Taskade API. Nothing goes to Zapier.
+`zapier-platform invoke` runs one trigger, action or search on your computer, against the real Taskade API. Nothing goes to Zapier, and you need no Zapier login.
 
 1. Use a test account or a test workspace. The actions change real data.
 2. Create a personal access token in Taskade under [Settings > API](https://www.taskade.com/settings/api).
@@ -60,8 +67,8 @@ npx --yes --package zapier-platform-cli@17.4.0 zapier validate --without-style
 
    ```bash
    yarn build
-   npx --yes --package zapier-platform-cli@17.4.0 zapier invoke trigger get_all_spaces
-   npx --yes --package zapier-platform-cli@17.4.0 zapier invoke create create_task --inputData '{"project_id":"YOUR_PROJECT_ID","content":"Hello from my computer"}'
+   npx --yes --package zapier-platform-cli@19.3.0 zapier-platform invoke trigger get_all_spaces
+   npx --yes --package zapier-platform-cli@19.3.0 zapier-platform invoke create create_task --inputData '{"project_id":"YOUR_PROJECT_ID","content":"Hello from my computer"}'
    ```
 
    The first command lists your workspaces and folders. The second command adds a task to a project. Use a test project.
@@ -124,7 +131,7 @@ A merge to `master` does not change any live integration. Each platform has its 
 
 | App | Release | Who |
 |---|---|---|
-| Zapier | A maintainer bumps `version` in `package.json`, adds the notes to `CHANGELOG.md`, runs `zapier push`, tests the new version in a Zap, then runs `zapier promote` and `zapier migrate`. The steps are in the [README](README.md#release). No workflow deploys to Zapier. | Maintainer, by hand |
+| Zapier | A maintainer bumps `version` in `package.json`, adds the notes to `CHANGELOG.md`, runs `zapier-platform push`, tests the new version in a Zap, then runs `zapier-platform promote` and `zapier-platform migrate`. The steps are in the [README](README.md#release). No workflow deploys to Zapier. | Maintainer, by hand |
 | n8n | A maintainer bumps `version` in `packages/n8n-nodes-taskade/package.json`, merges it, then pushes the tag `n8n-v<version>` from `master`. [`publish-n8n.yml`](.github/workflows/publish-n8n.yml) checks that the tag matches the version and is on `master`, tests, builds, scans, and publishes to npm with provenance. n8n verification of the node is tracked in [#17](https://github.com/taskade/integrations/issues/17). | Maintainer, with a tag |
 | Make | CI checks the app on each pull request and on `master`. A maintainer deploys it to Make and submits it for the Make review with the steps in [`SUBMISSION.md`](packages/make-app-taskade/SUBMISSION.md). It is not submitted yet: refer to [#33](https://github.com/taskade/integrations/issues/33). | Maintainer, by hand |
 

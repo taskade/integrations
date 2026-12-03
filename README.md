@@ -2,17 +2,42 @@
 
 The open source Taskade apps for Zapier, n8n and Make, built on the public Taskade API: use them, learn from them, add to them.
 
-**[Use an integration](#use-an-integration)** · **[Learn how it is built](docs/build-a-trigger-and-an-action.md)** · **[Add a trigger or an action](CONTRIBUTING.md)**
+This repository is the source of the official Taskade app on Zapier and of the official Taskade node for n8n (`n8n-nodes-taskade`). It also holds a Taskade app for Make, which is not listed on Make yet.
+
+**[Use an integration](#use-an-integration)** · **[Use Taskade from an AI agent](#use-taskade-from-an-ai-agent)** · **[Learn how it is built](docs/build-a-trigger-and-an-action.md)** · **[Add a trigger or an action](CONTRIBUTING.md)**
+
+## What you can do
+
+| App | Start a workflow when | Then do this in Taskade |
+|---|---|---|
+| Zapier | A task is due, a comment is added, a task or a project is assigned, a project is created, or someone joins a project | Create, update, complete, move, assign or delete a task, or set its due date, note or custom field. Create, copy or complete a project, or get its share link. Run, create, generate or update an AI agent, add knowledge to it, or turn on public access. Start a Taskade automation. Find a task, a project or an AI agent. |
+| n8n | The same six events, with the Taskade Trigger node | Create, update, complete, reopen, move, assign or delete a task, or set its date, note or custom field. Create, copy, complete or restore a project, or turn on its share link. Prompt or generate an AI agent, or add a project to its knowledge. Read workspaces, folders, projects, tasks and AI agents. An n8n AI Agent can call the Taskade node as a tool. |
+| Make | The same six events | Create, update, complete, move, assign or delete a task, or set its date, note or custom field. Create, copy or get a project. Prompt or generate an AI agent. List tasks, projects and AI agents. |
+
+Triggers on the public webhook API need a Taskade Pro plan or higher. Actions that prompt or generate an AI agent use AI credits. [What ships today](#what-ships-today) lists every trigger, action and search by its name, and the [Zapier app reference](#zapier-app-reference) has the plan notes of the Zapier app.
 
 ## Use an integration
 
 | Platform | Where to get it | Status |
 |---|---|---|
-| Zapier | [Taskade on Zapier](https://zapier.com/apps/taskade/integrations) | Live. The public version (1.3.0) has every Zapier trigger, action and search in the table below. A maintainer deploys each version by hand, so the live app can lag this source. Source in [`src/`](src). |
+| Zapier | [Taskade on Zapier](https://zapier.com/apps/taskade/integrations) | Live. The public version (1.3.1) has every Zapier trigger, action and search in the table below. A maintainer deploys each version by hand, so the live app can lag this source. Source in [`src/`](src). |
 | n8n | [`n8n-nodes-taskade` on npm](https://www.npmjs.com/package/n8n-nodes-taskade) | On npm, published from GitHub Actions with npm provenance. Self-hosted n8n installs it as a community node. Not verified by n8n yet: see [#17](https://github.com/taskade/integrations/issues/17). Source in [`packages/n8n-nodes-taskade`](packages/n8n-nodes-taskade). |
 | Make | Not listed on Make yet | Source in [`packages/make-app-taskade`](packages/make-app-taskade), checked in CI. Not submitted yet: see [`SUBMISSION.md`](packages/make-app-taskade/SUBMISSION.md) and [#33](https://github.com/taskade/integrations/issues/33). |
 
 Two more platforms keep their own Taskade apps in their own repositories: [Taskade on Activepieces](https://www.activepieces.com/pieces/taskade) and [Taskade on Pipedream](https://pipedream.com/apps/taskade).
+
+## Use Taskade from an AI agent
+
+The apps in this repository connect Taskade to automation platforms. An AI agent can also work in Taskade directly, through one of these paths:
+
+- **Hosted Taskade MCP server.** Connect your MCP client to `https://www.taskade.com/mcp` and sign in with Taskade ([setup guide](https://www.taskade.com/docs/mcp/hosted-mcp)). The agent can then work with the projects, tasks, AI agents, automations and Taskade Genesis app files of each workspace on a paid Taskade plan. To let the agent do the setup, give it this prompt:
+
+  ```text
+  Set up Taskade for me. Read and follow https://www.taskade.com/SKILL.md
+  ```
+
+- **Public repositories.** [`taskade/mcp`](https://github.com/taskade/mcp) has the agent plugin and the local MCP server ([`@taskade/mcp-server`](https://www.npmjs.com/package/@taskade/mcp-server) on npm), and [`taskade/skills`](https://github.com/taskade/skills) has agent skills that build Taskade apps, AI agents and automations.
+- **Developer docs.** [taskade.com/docs](https://www.taskade.com/docs) has the API reference, the webhook guide and the MCP guides.
 
 ## Recipes
 
@@ -114,20 +139,20 @@ Auth: OAuth2 (`www.taskade.com/oauth2/*`). The API also accepts [personal access
 
 ## Release
 
-A merged change does not reach users by itself. [CONTRIBUTING.md](CONTRIBUTING.md#how-a-merged-change-reaches-users) has the steps for each platform. For the Zapier app, a maintainer runs them:
+A merged change does not reach users by itself. [CONTRIBUTING.md](CONTRIBUTING.md#how-a-merged-change-reaches-users) has the steps for each platform. For the Zapier app, a maintainer runs them with the [Zapier Platform CLI](CONTRIBUTING.md#the-zapier-app). Since CLI version 19, its command is `zapier-platform`, not `zapier`. Sign in one time with `zapier-platform login`.
 
-1. Bump `version` in `package.json` to a number that `zapier versions` does not list yet
+1. Bump `version` in `package.json` to a number that `zapier-platform versions` does not list yet
 2. Add the release notes to `CHANGELOG.md`
-3. `yarn build && zapier push`
-4. Test each new trigger, action and search in a Zap, then `zapier promote <version>`
-5. `zapier migrate <old version> <new version> <percent>` moves existing users to the new version. Start with a small percent and watch `zapier logs`
+3. `yarn build && zapier-platform push`
+4. Test each new trigger, action and search in a Zap, then `zapier-platform promote <version>`
+5. `zapier-platform migrate <old version> <new version> <percent>` moves existing users to the new version. Start with a small percent and watch `zapier-platform logs`
 
 Deploying to the live Zapier app is a deliberate, manual step. It never happens on merge.
 
 ```bash
-zapier logs
-zapier logs --type=console
-zapier logs --type=http --detailed
+zapier-platform logs
+zapier-platform logs --type=console
+zapier-platform logs --type=http --detailed
 ```
 
 ## Roadmap

@@ -14,8 +14,8 @@ const schema = require('zapier-platform-schema');
 
 // Zapier validates the *serialized* app definition, where every function is
 // replaced by a `$func$<arity>$f$` marker (exactly what the CLI does before
-// `zapier validate`/`zapier push`). Convert functions before validating so this
-// test mirrors what the platform actually checks.
+// `zapier-platform validate`/`zapier-platform push`). Convert functions before
+// validating so this test mirrors what the platform actually checks.
 const toSchema = (value: unknown): unknown => {
   if (typeof value === 'function') {
     return `$func$${value.length}$f$`;
