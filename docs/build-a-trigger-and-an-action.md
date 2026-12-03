@@ -237,14 +237,29 @@ export default {
   }
 ```
 
-The API takes at most 2000 characters for each task, so `splitContentIntoChunks` cuts longer content into sibling tasks. If a start or end date is set, another call sets the date. If an assignee is set, another call assigns the task. The action returns the ID of the new task, and the sample has the same shape:
+The API takes at most 2000 characters for each task, so `splitContentIntoChunks` cuts longer content into sibling tasks. If a start or end date is set, another call sets the date. If an assignee is set, another call assigns the task. The action returns the ID of the new task as `taskId`. It also returns `nodeID` and `document.id`, the outputs of version 1.0.x, so that a Zap that moved from 1.0.x keeps the values that it maps to a later step:
+
+```ts
+  // nodeID and document.id keep the Create Task outputs of 1.0.x, so Zaps moved from 1.0.9 keep their mapped values.
+  return { taskId, nodeID: taskId, document: { id: bundle.inputData.project_id } };
+```
+
+The sample has the same shape. Zapier shows the nested `document.id` as the output field `document__id`:
 
 ```ts
     sample: {
       taskId: '099630d4-267e-4b22-894b-08b69f3a4d79',
+      nodeID: '099630d4-267e-4b22-894b-08b69f3a4d79',
+      document: { id: '77WDhinRapyT5FY8' },
     },
-    outputFields: [{ key: 'taskId' }],
+    outputFields: [
+      { key: 'taskId', label: 'Task ID' },
+      { key: 'nodeID', label: 'Task ID (legacy)' },
+      { key: 'document__id', label: 'Project ID' },
+    ],
 ```
+
+An output that a Zap maps is a public contract, the same as a key. Add a new output, and keep the old ones.
 
 `create_task` is older than [`src/client.ts`](../src/client.ts), so it writes its headers by hand. Newer actions use `request`, `parseOk` and the fields in [`src/fields.ts`](../src/fields.ts). [`src/creates/deleteTask.ts`](../src/creates/deleteTask.ts) is the shortest example, and a good template for a new action:
 
@@ -291,21 +306,38 @@ Zapier gives the dropdown trigger the values that the user already picked in the
 ```ts
 const perform = async (z: ZObject, bundle: Bundle) => {
   if (bundle.inputData.space_id == null) {
+    // GET /me/projects is page-numbered. Zapier asks for the next page when the
+    // user clicks "Load more", so read the page that Zapier asks for.
+    const params = dropdownPageParams(bundle);
+    if (params == null) {
+      return [];
+    }
+
     const response = await z.request({
       url: `https://www.taskade.com/api/v1/me/projects`,
       ...
+      params,
+    });
+    ...
     return data.items.map((i) => ({ id: i.id, title: i.name }));
+  }
+
+  // GET /folders/{folderId}/projects takes no page parameter, so a later page
+  // has no new projects. Return no rows for it, so "Load more" does not show
+  // the same projects again.
+  if ((bundle.meta?.page ?? 0) > 0) {
+    return [];
   }
 
   const response = await z.request({
     url: `https://www.taskade.com/api/v1/folders/${bundle.inputData.space_id}/projects`,
 ```
 
-The trigger sets `canPaginate: true`, so Zapier can ask for more pages and passes the page number in `bundle.meta.page`. This trigger does not read `bundle.meta.page` yet, and it sends the same request for each page.
+The trigger sets `canPaginate: true`, so Zapier can ask for more pages. It passes the page number in `bundle.meta.page`, and the first page is 0. `dropdownPageParams` in [`src/client.ts`](../src/client.ts) turns that number into the `page` and `limit` parameters of the API, with 100 rows on each page. After `MAX_PAGES` pages (20), it returns `null`, and the trigger returns no rows. Thus a bad API response cannot make Zapier ask for pages forever. A search that must read every page, such as Find Project, uses `listAllPages` in the same file. [`src/test/pagination.test.ts`](../src/test/pagination.test.ts) tests the page-numbered dropdowns and Find Project.
 
 ### 6. Deduplication
 
-Zapier deduplicates the results of a polling trigger by the `id` field of each item. Refer to [Zapier deduplication](https://docs.zapier.com/platform/build/deduplication). The hidden dropdown triggers are polling triggers, and each item that they return has an `id`.
+Zapier deduplicates the results of a polling trigger by the `id` field of each item. Refer to [Zapier deduplication](https://docs.zapier.com/integrations/build/deduplication). The hidden dropdown triggers are polling triggers, and each item that they return has an `id`.
 
 The instant triggers in this app return each delivery as one result. They add no `id` and no other deduplication key. If you add a polling trigger, return an `id` on each item, or set `primary: true` on the output fields that make an item unique.
 
@@ -336,7 +368,7 @@ A test calls `perform` and checks the request that the action sent:
       z,
       fakeBundle({ inputData: { project_id: 'project-1', content: 'Send the proposal' } }),
     );
-    expect(result).toEqual({ taskId: 'task-1' });
+    expect(result).toEqual({ taskId: 'task-1', nodeID: 'task-1', document: { id: 'project-1' } });
     expect(calls).toHaveLength(1);
     expect(calls[0].url).toBe('https://www.taskade.com/api/v1/projects/project-1/tasks');
 ```
@@ -351,20 +383,20 @@ yarn test
 
 ### 8. Run it against your own account
 
-The Zapier CLI runs a trigger or an action on your computer with `zapier invoke`. Nothing goes to Zapier. `npx` runs the CLI with no global install. You need a Taskade account and a personal access token from [Settings > API](https://www.taskade.com/settings/api). The token works in place of the OAuth2 token, because both go in the same `Authorization: Bearer` header.
+The Zapier Platform CLI runs a trigger or an action on your computer with `zapier-platform invoke`. Nothing goes to Zapier, and you need no Zapier login. `npx` runs the CLI with no global install. [CONTRIBUTING.md](../CONTRIBUTING.md#the-zapier-app) gives the CLI version and the Node.js version to use. You need a Taskade account and a personal access token from [Settings > API](https://www.taskade.com/settings/api). The token works in place of the OAuth2 token, because both go in the same `Authorization: Bearer` header.
 
 Put the token in a `.env` file at the root of the repository. Git ignores `.env`. Never commit a token.
 
 ```bash
 echo "authData_access_token='tskdp_your_token_here'" > .env
 yarn build
-npx --yes --package zapier-platform-cli@17.4.0 zapier invoke trigger get_all_spaces
-npx --yes --package zapier-platform-cli@17.4.0 zapier invoke create create_task --inputData '{"project_id":"YOUR_PROJECT_ID","content":"Hello from my computer"}'
+npx --yes --package zapier-platform-cli@19.3.0 zapier-platform invoke trigger get_all_spaces
+npx --yes --package zapier-platform-cli@19.3.0 zapier-platform invoke create create_task --inputData '{"project_id":"YOUR_PROJECT_ID","content":"Hello from my computer"}'
 ```
 
 The first command lists your workspaces and folders, the same list that fills the dropdown. The second command adds a task to a real project in your account. Use a test project.
 
-An instant trigger needs a public URL that Taskade can call, and `zapier invoke` runs on your computer. The tests in [`src/test/triggerAndAction.test.ts`](../src/test/triggerAndAction.test.ts) cover the subscribe, unsubscribe and delivery steps of an instant trigger.
+An instant trigger needs a public URL that Taskade can call, and `zapier-platform invoke` runs on your computer. The tests in [`src/test/triggerAndAction.test.ts`](../src/test/triggerAndAction.test.ts) cover the subscribe, unsubscribe and delivery steps of an instant trigger.
 
 ## Add your own in 6 steps
 
@@ -372,7 +404,7 @@ An instant trigger needs a public URL that Taskade can call, and `zapier invoke`
 - [ ] **2. Write one file.** Put an action in `src/creates/`, a search in `src/searches/` and a trigger in `src/triggers/`. Start from [`src/creates/deleteTask.ts`](../src/creates/deleteTask.ts). Pick a new key in `snake_case`. Write the label in title case. Start a trigger description with "Triggers when", start an action or search description with a verb that ends in "s", such as "Creates" or "Finds", and end it with a period. The tests in [`src/test/app.test.ts`](../src/test/app.test.ts) check these rules. Use `request` and `parseOk` from [`src/client.ts`](../src/client.ts) and the fields in [`src/fields.ts`](../src/fields.ts). Add a `sample` with the same keys as a real result, and `outputFields` with clear labels.
 - [ ] **3. Register it.** Import the file in [`src/index.ts`](../src/index.ts) and add it to `triggers`, `creates` or `searches` under its key.
 - [ ] **4. Test it.** Add a test in `src/test/` that calls `perform` with `fakeZ` and checks the request and the result. Add the key to the list in the matching "registers the expected ..." test in [`src/test/app.test.ts`](../src/test/app.test.ts).
-- [ ] **5. Run the checks.** Run `yarn lint` and `yarn test`. Then run `zapier invoke` against a test project in your own account, as in [step 8](#8-run-it-against-your-own-account).
+- [ ] **5. Run the checks.** Run `yarn lint` and `yarn test`. Then run `zapier-platform invoke` against a test project in your own account, as in [step 8](#8-run-it-against-your-own-account).
 - [ ] **6. Open a pull request.** Add the new name to the tables in the [README](../README.md). Describe what you ran. A maintainer writes the release notes in `CHANGELOG.md` and releases the new version (refer to [CONTRIBUTING.md](../CONTRIBUTING.md#how-a-merged-change-reaches-users)).
 
 ## The n8n node

@@ -21,7 +21,7 @@
     "zapier-platform-core": "19.3.0"
   },
   "devDependencies": {
-    "@types/jest": "^26.0.23",
+    "@types/jest": "^29.5.14",
     "@types/node": "^18.12.0",
     "@types/node-fetch": "^2.6.12",
     "@typescript-eslint/eslint-plugin": "^8.73.0",
