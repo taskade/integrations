@@ -23,7 +23,7 @@ export default {
   noun: 'Task',
   display: {
     label: 'Update Task',
-    description: 'Updates the content of an existing task.',
+    description: 'Replaces the text of a task in a Taskade project.',
     hidden: false,
   },
   operation: {

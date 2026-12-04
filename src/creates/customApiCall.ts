@@ -48,7 +48,7 @@ export default {
   display: {
     label: 'Custom API Call',
     description:
-      'Makes an authenticated request to any Taskade API endpoint. For advanced users.',
+      'Sends an authenticated request to any endpoint of the Taskade public API, for advanced use.',
     hidden: false,
   },
   operation: {

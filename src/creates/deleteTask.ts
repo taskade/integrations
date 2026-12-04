@@ -19,7 +19,7 @@ export default {
   noun: 'Task',
   display: {
     label: 'Delete Task',
-    description: 'Deletes a task from a project.',
+    description: 'Deletes a task and its subtasks from a Taskade project.',
     hidden: false,
   },
   operation: {

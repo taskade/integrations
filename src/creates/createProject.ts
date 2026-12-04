@@ -25,7 +25,7 @@ export default {
   noun: 'Project',
   display: {
     label: 'Create Project',
-    description: 'Creates a new project from Markdown content in a folder.',
+    description: 'Creates a Taskade project in a workspace or folder from Markdown text.',
     hidden: false,
   },
   operation: {

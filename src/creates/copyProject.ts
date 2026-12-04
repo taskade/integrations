@@ -25,7 +25,7 @@ export default {
   noun: 'Project',
   display: {
     label: 'Copy Project',
-    description: 'Copies a project into a folder, optionally with a new title.',
+    description: 'Copies a Taskade project into a folder, with an optional new title.',
     hidden: false,
   },
   operation: {

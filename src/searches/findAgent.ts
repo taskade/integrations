@@ -40,7 +40,7 @@ export default {
   noun: 'Agent',
   display: {
     label: 'Find AI Agent',
-    description: 'Finds an AI agent in a folder by its name.',
+    description: 'Finds a Taskade AI agent in a folder by its name.',
     hidden: false,
   },
   operation: {

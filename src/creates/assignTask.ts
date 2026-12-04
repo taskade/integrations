@@ -23,7 +23,7 @@ export default {
   noun: 'Task Assignment',
   display: {
     label: 'Assign Task',
-    description: 'Sets the assignees of an existing task.',
+    description: 'Assigns members to a task in a Taskade project. The current assignees stay on the task.',
     hidden: false,
   },
   operation: {

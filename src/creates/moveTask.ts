@@ -25,7 +25,7 @@ export default {
   noun: 'Task',
   display: {
     label: 'Move Task',
-    description: 'Moves a task relative to another task in the same project.',
+    description: 'Moves a task before, after or inside another task in the same Taskade project.',
     hidden: false,
   },
   operation: {

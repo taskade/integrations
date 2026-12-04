@@ -157,7 +157,7 @@ export default {
   noun: 'Task with Due Date',
   display: {
     label: 'Task Due',
-    description: 'Triggers when a task is due.',
+    description: 'Triggers when a task in a Taskade project reaches its due date.',
     hidden: false,
   },
 };

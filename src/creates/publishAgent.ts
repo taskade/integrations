@@ -20,7 +20,7 @@ export default {
   noun: 'Agent',
   display: {
     label: 'Enable Public Agent Access',
-    description: 'Makes an AI agent publicly accessible and returns its public URL.',
+    description: 'Makes a Taskade AI agent public and returns its public URL.',
     hidden: false,
   },
   operation: {

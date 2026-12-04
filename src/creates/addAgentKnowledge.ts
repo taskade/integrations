@@ -33,7 +33,7 @@ export default {
   noun: 'Agent Knowledge',
   display: {
     label: 'Add Knowledge to AI Agent',
-    description: 'Adds a project or media file to an AI agent’s knowledge.',
+    description: 'Adds a Taskade project or an uploaded file to the knowledge of a Taskade AI agent.',
     hidden: false,
   },
   operation: {
@@ -63,7 +63,7 @@ export default {
         label: 'Media ID',
         type: 'string',
         required: false,
-        helpText: 'The media file ID to add (when source is Media File).',
+        helpText: 'The media ID of the file to add (when source is Media File), for example the Media ID output of Upload File.',
       },
     ],
     perform,

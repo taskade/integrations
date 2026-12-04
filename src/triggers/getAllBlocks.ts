@@ -1,5 +1,7 @@
 import { Bundle, ZObject } from 'zapier-platform-core';
 
+import { nextDropdownPage, PAGE_SIZE, readDropdownCursor } from '../client';
+
 interface Block {
   id: string;
   text: string;
@@ -18,14 +20,25 @@ interface BlocksResponseError {
 type BlocksResponse = BlocksResponseOk | BlocksResponseError;
 
 const perform = async (z: ZObject, bundle: Bundle) => {
+  // The block list pages with a cursor, the same way as the task list. Zapier
+  // asks for the next page when the user clicks "Load more". The cursor
+  // helpers in client.ts keep this dropdown apart from the other dropdowns of
+  // the Zap.
+  const projectId = String(bundle.inputData.project_id);
+  const position = await readDropdownCursor(z, bundle, 'blocks', projectId);
+  if (position == null) {
+    return [];
+  }
+
   const response = await z.request({
-    url: `https://www.taskade.com/api/v1/projects/${bundle.inputData.project_id}/blocks`,
+    url: `https://www.taskade.com/api/v1/projects/${projectId}/blocks`,
     method: 'GET',
     headers: {
       Accept: 'application/json',
       'content-type': 'application/json',
       authorization: `Bearer ${bundle.authData.access_token}`,
     },
+    params: position.after == null ? { limit: String(PAGE_SIZE) } : { limit: String(PAGE_SIZE), after: position.after },
   });
 
   const data: BlocksResponse = response.json;
@@ -34,7 +47,9 @@ const perform = async (z: ZObject, bundle: Bundle) => {
     throw new z.errors.Error(data.message, 'invalid_input', 400);
   }
 
-  return data.items.map((i) => ({ id: i.id, title: i.text }));
+  // The block list has no `hasMore` field, so a full page means "maybe more".
+  const items = data.items.map((i) => ({ id: i.id, title: i.text }));
+  return nextDropdownPage(z, 'blocks', projectId, position, items, { hasMore: items.length === PAGE_SIZE });
 };
 
 export default {
@@ -65,6 +80,7 @@ export default {
       { key: 'id', label: 'ID' },
       { key: 'title', label: 'Title' },
     ],
+    canPaginate: true,
   },
   key: 'get_all_blocks',
   noun: 'Blocks',

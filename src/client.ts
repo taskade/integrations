@@ -85,6 +85,69 @@ export const listAllPages = async (z: ZObject, bundle: Bundle, path: string) => 
   return items;
 };
 
+/** Rows to ask for on each page of the task list. It is the largest `limit` of `GET /projects/{projectId}/tasks`. */
+export const TASK_PAGE_SIZE = 1000;
+
+/** A position in a cursor list: the first row of the list, and the last row that the user has. */
+interface CursorPosition {
+  firstId?: string;
+  after?: string;
+}
+
+/**
+ * Reads the position of a dropdown on a cursor list (tasks or blocks) when
+ * the user clicks "Load more". Zapier keeps ONE cursor for each Zap, so each
+ * dropdown stores `<list>:<projectId>:<firstId>:<lastId>`. A cursor of another
+ * dropdown or another project does not match the prefix and is ignored.
+ * Returns null when there is nothing more to show: Zapier then stops.
+ */
+export const readDropdownCursor = async (
+  z: ZObject,
+  bundle: Bundle,
+  list: 'tasks' | 'blocks',
+  projectId: string,
+): Promise<CursorPosition | null> => {
+  const page = Number(bundle.meta?.page ?? 0);
+  if (page === 0) {
+    return {};
+  }
+  if (!Number.isInteger(page) || page < 0 || page >= MAX_PAGES) {
+    return null;
+  }
+  const prefix = `${list}:${projectId}:`;
+  const cursor = await z.cursor.get();
+  if (!cursor || !cursor.startsWith(prefix)) {
+    return null;
+  }
+  const [firstId, after] = cursor.slice(prefix.length).split(':');
+  return firstId && after ? { firstId, after } : null;
+};
+
+/**
+ * Keeps only the rows that the dropdown has not shown yet, and stores the
+ * cursor for the next "Load more". If the API does not find the `after` row
+ * (for example, because someone deleted it), it answers the first page again.
+ * A page that starts with the first row of the list is such a repeat: it
+ * shows no rows. After the last page, the cursor is cleared.
+ */
+export const nextDropdownPage = async <T extends { id: string }>(
+  z: ZObject,
+  list: 'tasks' | 'blocks',
+  projectId: string,
+  position: CursorPosition,
+  items: T[],
+  options: { hasMore: boolean; next?: string },
+): Promise<T[]> => {
+  if (position.firstId != null && items.length > 0 && items[0].id === position.firstId) {
+    await z.cursor.set('');
+    return [];
+  }
+  const firstId = position.firstId ?? items[0]?.id;
+  const next = options.next ?? items[items.length - 1]?.id;
+  await z.cursor.set(options.hasMore && firstId && next ? `${list}:${projectId}:${firstId}:${next}` : '');
+  return items;
+};
+
 /** Throws the Taskade error message when the API returns `{ ok: false }`, else returns the body. */
 export const parseOk = (z: ZObject, data: ApiResponse): ApiResponse => {
   if (data && data.ok === false) {
