@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 import httpx
@@ -10,6 +11,10 @@ from langchain_core.utils import secret_from_env
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
 DEFAULT_BASE_URL = "https://www.taskade.com/api/v2"
+
+# A token holds only visible ASCII characters. httpx names the whole header value in
+# the error for another character, so the key is checked before each request.
+_TOKEN = re.compile(r"[\x21-\x7e]+")
 
 
 class TaskadeAPIWrapper(BaseModel):
@@ -41,11 +46,19 @@ class TaskadeAPIWrapper(BaseModel):
         that an agent can read the error and try again. The message has the API
         error code and message, and the `Retry-After` wait when the API sends one.
         """
+        api_key = self.api_key.get_secret_value().strip()
+        if not _TOKEN.fullmatch(api_key):
+            msg = (
+                "The Taskade API key is empty, or holds a space, a line break or "
+                "another character that a token cannot hold. Copy the token again "
+                "from https://www.taskade.com/settings/api."
+            )
+            raise ToolException(msg)
         try:
             response = httpx.post(
                 f"{self.base_url}/{operation}",
                 json=body,
-                headers={"Authorization": f"Bearer {self.api_key.get_secret_value()}"},
+                headers={"Authorization": f"Bearer {api_key}"},
                 timeout=self.timeout,
             )
         except httpx.HTTPError as exc:

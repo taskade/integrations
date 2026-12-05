@@ -250,3 +250,25 @@ def test_list_tasks_next_page(api: Callable[[int, Any], Sent]) -> None:
     tool.invoke({"project_id": "p1", "limit": 2, "after": "t2"})
     assert sent[0]["json"] == {"projectId": "p1", "limit": 2, "after": "t2"}
     assert "after" in tool.description
+
+
+def test_api_key_is_trimmed(api: Callable[[int, Any], Sent]) -> None:
+    sent = api(200, {"ok": True, "items": []})
+    tool = TaskadeListWorkspacesTool(api_wrapper=TaskadeAPIWrapper(api_key=" token\n"))
+    tool.invoke({})
+    assert sent[0]["headers"] == {"Authorization": "Bearer token"}
+
+
+@pytest.mark.parametrize(
+    "api_key",
+    ["tskdp_secret_part\nrest", "tskdp_secret_part\u2028rest", "tskdp_secret_part\xe9"],
+)
+def test_api_key_that_a_header_cannot_hold_stays_out_of_the_error(
+    api_key: str,
+) -> None:
+    # httpx names the whole header value in the error for such a key.
+    tool = TaskadeListWorkspacesTool(api_wrapper=TaskadeAPIWrapper(api_key=api_key))
+    result = tool.invoke({})
+    assert isinstance(result, str)
+    assert "character that a token cannot hold" in result
+    assert "secret_part" not in result
