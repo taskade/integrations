@@ -315,20 +315,60 @@ describe('page bound', () => {
     };
   };
 
-  it('stops Get Many tasks with Return All at MAX_PAGES when the API ignores the cursor', async () => {
+  // An API that honors `page` and `after` and never runs out of rows.
+  const newFullPageForever = () => {
+    let count = 0;
+    return () => {
+      count += 1;
+      if (count > 1000) {
+        throw new Error('runaway loop: more than 1,000 requests');
+      }
+      return {
+        ok: true,
+        items: Array.from({ length: 100 }, (_, n) => ({ id: `r${count}-${n}`, handle: `u${count}-${n}` })),
+      };
+    };
+  };
+
+  it('stops Get Many tasks when the API ignores the cursor, with no repeated rows', async () => {
     const { output, calls } = await run(
       { resource: 'task', operation: 'getMany', projectId: 'p1', returnAll: true },
       fullPageForever(),
     );
-    expect(calls).toHaveLength(MAX_PAGES);
-    expect(output).toHaveLength(MAX_PAGES * 100);
+    expect(calls.map((c) => c.body?.after)).toEqual([undefined, 'r99']);
+    expect(output).toHaveLength(100);
   });
 
-  it('stops the project member list at MAX_PAGES when the API ignores the page', async () => {
+  it('stops the project member list when the API ignores the page, with no repeated rows', async () => {
     const context = createContext({ authentication: 'accessToken', projectId: 'p1' }, fullPageForever());
+    const members = await node.methods.loadOptions.getProjectMembers.call(
+      context as unknown as ILoadOptionsFunctions,
+    );
+    expect(context.calls.map((c) => c.body?.page)).toEqual([1, 2]);
+    expect(members).toHaveLength(100);
+  });
+
+  it('stops Get Many tasks with Return All at MAX_PAGES pages (10,000 tasks)', async () => {
+    const { output, calls } = await run(
+      { resource: 'task', operation: 'getMany', projectId: 'p1', returnAll: true },
+      newFullPageForever(),
+    );
+    expect(calls).toHaveLength(MAX_PAGES);
+    expect(output).toHaveLength(10000);
+  });
+
+  it('stops the project member list at MAX_PAGES pages', async () => {
+    const context = createContext({ authentication: 'accessToken', projectId: 'p1' }, newFullPageForever());
     await node.methods.loadOptions.getProjectMembers.call(context as unknown as ILoadOptionsFunctions);
     expect(context.calls).toHaveLength(MAX_PAGES);
     expect(context.calls.at(-1)?.body?.page).toBe(MAX_PAGES);
+  });
+
+  it('names the 10,000-task cap on the Return All field of Task > Get Many', () => {
+    const returnAll = node.description.properties.find(
+      (p) => p.name === 'returnAll' && p.displayOptions?.show?.resource?.includes('task'),
+    );
+    expect(returnAll?.hint).toContain('10,000 tasks');
   });
 });
 

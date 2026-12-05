@@ -11,7 +11,7 @@ The official [Taskade](https://www.taskade.com) node for [n8n](https://n8n.io). 
 ## Installation
 
 - **n8n Cloud and self-hosted, verified node:** open the nodes panel, search for **Taskade**, and install it. (This is available after n8n approves the node.)
-- **Self-hosted, community node:** go to **Settings > Community Nodes > Install**, and enter `n8n-nodes-taskade`. Refer to the [n8n community nodes guide](https://docs.n8n.io/integrations/community-nodes/installation/).
+- **Self-hosted, community node:** go to **Settings > Community Nodes > Install**, and enter `n8n-nodes-taskade`. Refer to the [n8n community nodes guide](https://docs.n8n.io/integrations/community-nodes/installation-and-management).
 
 ## Credentials
 
@@ -53,6 +53,7 @@ Notes:
 - **Task > Set Custom Field** sends the value as a number to a number field, and as text to every other field. A select field takes the option ID, not its label.
 - **Project > Enable Share Link** returns the existing link when the share link is already on.
 - **Task > Update** and **Task > Set Note** take one line of text. The API rejects line breaks there.
+- **Task > Get Many** reads at most 100 pages of 100 tasks, so it returns at most 10,000 tasks, also with **Return All**. If a project has more tasks, the node returns the first 10,000. A list also stops when the API sends the same page again.
 - **Task > Set Date** uses the workflow timezone unless you set **Timezone**. A value with an offset (for example `2026-10-09T15:00:00Z`) is converted to that timezone.
 - The Taskade node is `usableAsTool`. An n8n AI Agent can call it as a tool.
 
@@ -126,8 +127,8 @@ The node publishes from GitHub Actions with npm provenance (`.github/workflows/p
 
 - [Taskade Public API v2 reference](https://www.taskade.com/api/documentation/v2)
 - [Taskade MCP server](https://github.com/taskade/mcp), for AI clients that speak the Model Context Protocol
-- [Taskade help center](https://help.taskade.com)
-- [n8n community nodes documentation](https://docs.n8n.io/integrations/community-nodes/)
+- [Taskade help center](https://help.taskade.com/en/)
+- [n8n community nodes documentation](https://docs.n8n.io/integrations/community-nodes)
 
 ## License
 

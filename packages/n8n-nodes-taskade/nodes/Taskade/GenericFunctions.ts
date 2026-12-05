@@ -73,14 +73,15 @@ export async function taskadeApiRequest(
 
 /**
  * The most pages that one list call reads (10,000 rows at 100 rows a page).
- * A response that ignores `page` or `after` returns the same full page every
- * time, and this bound stops the loop.
+ * A list call also stops when a page repeats the previous page, because then
+ * the API ignored `page` or `after`.
  */
 export const MAX_PAGES = 100;
 
 /**
- * Collects every item of a cursor-paginated v2 list (`listTasks`), or stops at `limit`
- * or after MAX_PAGES pages. The cursor is the ID of the last item on the previous page.
+ * Collects every item of a cursor-paginated v2 list (`listTasks`), or stops at `limit`,
+ * after MAX_PAGES pages, or when a page ends on the cursor that it was asked for.
+ * The cursor is the ID of the last item on the previous page.
  */
 export async function taskadeApiRequestCursorItems(
   this: IExecuteFunctions | ILoadOptionsFunctions,
@@ -99,6 +100,11 @@ export async function taskadeApiRequestCursorItems(
       ...(after === undefined ? {} : { after }),
     });
     const pageItems = (response.items as IDataObject[] | undefined) ?? [];
+    const cursor = pageItems.length > 0 ? String(pageItems[pageItems.length - 1].id) : undefined;
+    if (after !== undefined && cursor === after) {
+      // The API ignored `after` and sent the previous page again.
+      return items;
+    }
     items.push(...pageItems);
     if (limit !== undefined && items.length >= limit) {
       return items.slice(0, limit);
@@ -106,14 +112,14 @@ export async function taskadeApiRequestCursorItems(
     if (pageItems.length < pageSize) {
       return items;
     }
-    after = String(pageItems[pageItems.length - 1].id);
+    after = cursor;
   }
   return items;
 }
 
 /**
  * Collects every item of a page-numbered v2 list (`listMyProjects`, `listTemplates`),
- * or stops at `limit` or after MAX_PAGES pages.
+ * or stops at `limit`, after MAX_PAGES pages, or when a page repeats the previous page.
  */
 export async function taskadeApiRequestPagedItems(
   this: IExecuteFunctions | ILoadOptionsFunctions,
@@ -123,6 +129,7 @@ export async function taskadeApiRequestPagedItems(
 ): Promise<IDataObject[]> {
   const pageSize = 100;
   const items: IDataObject[] = [];
+  let previousPage: string | undefined;
 
   for (let page = 1; page <= MAX_PAGES; page++) {
     const response = await taskadeApiRequest.call(this, endpoint, {
@@ -131,6 +138,12 @@ export async function taskadeApiRequestPagedItems(
       page,
     });
     const pageItems = (response.items as IDataObject[] | undefined) ?? [];
+    const pageKey = JSON.stringify(pageItems);
+    if (pageItems.length > 0 && pageKey === previousPage) {
+      // The API ignored `page` and sent the previous page again.
+      return items;
+    }
+    previousPage = pageKey;
     items.push(...pageItems);
     if (limit !== undefined && items.length >= limit) {
       return items.slice(0, limit);
