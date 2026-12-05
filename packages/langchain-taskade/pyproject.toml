@@ -1,0 +1,55 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "langchain-taskade"
+version = "0.1.0"
+description = "LangChain tools for Taskade workspaces, projects, tasks and AI agents"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Taskade", email = "support@taskade.com" }]
+requires-python = ">=3.10"
+dependencies = [
+    "langchain-core>=1.0.0,<2.0.0",
+    "httpx>=0.27.0,<1.0.0",
+]
+keywords = ["langchain", "langgraph", "taskade", "ai-agents", "tools", "tasks", "projects"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
+
+[project.urls]
+Homepage = "https://github.com/taskade/integrations/tree/master/packages/langchain-taskade#readme"
+Repository = "https://github.com/taskade/integrations"
+Issues = "https://github.com/taskade/integrations/issues"
+"API docs" = "https://www.taskade.com/docs"
+
+[dependency-groups]
+test = [
+    "pytest>=8,<10",
+    "pytest-socket>=0.7,<1",
+    "langchain-tests>=1.0.0,<2.0.0",
+]
+lint = [
+    "ruff>=0.8,<1",
+    "mypy>=1.13,<2",
+]
+
+[tool.hatch.build.targets.sdist]
+include = ["langchain_taskade", "tests", "README.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+addopts = "--disable-socket --allow-unix-socket"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+strict = true
