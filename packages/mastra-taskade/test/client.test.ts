@@ -45,6 +45,51 @@ describe('createTaskadeClient', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it('trims spaces and line breaks around the key', async () => {
+    const { fetch, calls } = mockFetch({ body: { ok: true, items: [] } });
+
+    await createTaskadeClient({ apiKey: `  ${API_KEY} \n`, fetch }).call('listSpaces', {});
+
+    expect(calls[0]?.headers.get('authorization')).toBe(`Bearer ${API_KEY}`);
+  });
+
+  it('refuses a key with a control character inside, and the error does not contain the key', async () => {
+    const secret = 'tskdp_secret_part';
+    // The real fetch, so that a regression shows the error that Node itself throws.
+    const client = createTaskadeClient({ apiKey: `${secret}\nrest`, baseUrl: 'http://127.0.0.1:9' });
+
+    const error = await client.call('listSpaces', {}).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(Error);
+    expect((error as Error).message).toMatch(/control character/);
+    expect(JSON.stringify(error, Object.getOwnPropertyNames(error))).not.toContain(secret);
+    expect(String((error as Error).cause ?? '')).not.toContain(secret);
+  });
+
+  it('replaces a fetch failure with a message that holds no key, URL or original text', async () => {
+    const fetch = vi.fn(async () => {
+      throw new TypeError(`connect failed for https://www.taskade.com/api/v2/listSpaces?x=1 with Bearer ${API_KEY}`);
+    }) as unknown as typeof globalThis.fetch;
+
+    const error = await createTaskadeClient({ apiKey: API_KEY, fetch })
+      .call('listSpaces', {})
+      .catch((e: unknown) => e);
+
+    expect((error as Error).message).toBe('Taskade API listSpaces request failed (TypeError). No reply came from the API.');
+    expect((error as Error).cause).toBeUndefined();
+    expect(JSON.stringify(error, Object.getOwnPropertyNames(error))).not.toContain(API_KEY);
+  });
+
+  it('names a timeout in the fetch failure message', async () => {
+    const fetch = vi.fn(async () => {
+      throw new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+    }) as unknown as typeof globalThis.fetch;
+
+    await expect(
+      createTaskadeClient({ apiKey: API_KEY, fetch, timeoutMs: 5 }).call('listSpaces', {}),
+    ).rejects.toThrow('Taskade API listSpaces request failed (TimeoutError). No reply came within 5 ms.');
+  });
+
   it('turns an error reply into a TaskadeApiError with the API code and message', async () => {
     const { fetch } = mockFetch({
       status: 404,

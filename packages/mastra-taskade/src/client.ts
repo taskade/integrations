@@ -36,15 +36,36 @@ export interface TaskadeClient {
   call<T>(operation: string, body: Record<string, unknown>): Promise<T>;
 }
 
+// A line break or another control character in a header value makes fetch throw an error
+// whose message holds the whole header, and so the key.
+// eslint-disable-next-line no-control-regex -- the pattern looks for control characters on purpose
+const CONTROL_CHARACTER = /[\x00-\x1f\x7f]/;
+
 function readApiKey(options: TaskadeClientOptions): string {
-  const apiKey = options.apiKey ?? process.env.TASKADE_API_KEY;
+  const apiKey = (options.apiKey ?? process.env.TASKADE_API_KEY ?? '').trim();
   if (!apiKey) {
     throw new Error(
       'Taskade API key is required. Pass { apiKey } or set the TASKADE_API_KEY environment variable. ' +
         'Create a personal access token at https://www.taskade.com/settings/api.',
     );
   }
+  if (CONTROL_CHARACTER.test(apiKey)) {
+    throw new Error(
+      'Taskade API key contains a line break or another control character. ' +
+        'Copy the token again from https://www.taskade.com/settings/api.',
+    );
+  }
   return apiKey;
+}
+
+/**
+ * Makes a fetch failure safe to show to an agent. The original error can hold the URL, the
+ * headers or the request, so only its class name goes into the new error, and no cause.
+ */
+function requestFailed(operation: string, error: unknown, timeoutMs: number): Error {
+  const name = error instanceof Error && /^[A-Za-z]{1,40}$/.test(error.name) ? error.name : 'Error';
+  const detail = name === 'TimeoutError' ? `No reply came within ${timeoutMs} ms.` : 'No reply came from the API.';
+  return new Error(`Taskade API ${operation} request failed (${name}). ${detail}`);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -63,16 +84,21 @@ export function createTaskadeClient(options: TaskadeClientOptions = {}): Taskade
     async call<T>(operation: string, body: Record<string, unknown>): Promise<T> {
       apiKey ??= readApiKey(options);
 
-      const response = await fetchImpl(`${baseUrl}/${operation}`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(timeoutMs),
-      });
+      let response: Response;
+      try {
+        response = await fetchImpl(`${baseUrl}/${operation}`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(timeoutMs),
+        });
+      } catch (error) {
+        throw requestFailed(operation, error, timeoutMs);
+      }
 
       let data: unknown;
       try {
