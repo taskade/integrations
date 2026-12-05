@@ -1,10 +1,10 @@
-# Taskade Integrations
+# Taskade Integrations: Zapier, n8n, Make, API and MCP
 
-The open source Taskade apps for Zapier, n8n and Make, built on the public Taskade API: use them, learn from them, add to them.
+Taskade is an AI-native workspace where Taskade Genesis turns one prompt into a live, hosted app with AI agents and automations.
 
-This repository is the source of the official Taskade app on Zapier and of the official Taskade node for n8n (`n8n-nodes-taskade`). It also holds a Taskade app for Make, which is not listed on Make yet.
+This repository is the open source code of the official Taskade app on Zapier and of the official Taskade node for n8n (`n8n-nodes-taskade`). It also holds a Taskade app for Make, which is not listed on Make yet. Each app calls the public [Taskade API](https://www.taskade.com/docs). Your own code can call the same API, get signed webhooks, and connect AI agents to [Taskade](https://www.taskade.com) through the hosted MCP server.
 
-**[Use an integration](#use-an-integration)** · **[Use Taskade from an AI agent](#use-taskade-from-an-ai-agent)** · **[Learn how it is built](docs/build-a-trigger-and-an-action.md)** · **[Add a trigger or an action](CONTRIBUTING.md)**
+**[Use an integration](#use-an-integration)** · **[Capabilities by platform](#capabilities-by-platform)** · **[Use Taskade from an AI agent](#use-taskade-from-an-ai-agent)** · **[FAQ](#faq)** · **[Learn how it is built](docs/build-a-trigger-and-an-action.md)** · **[Add a trigger or an action](CONTRIBUTING.md)**
 
 ## What you can do
 
@@ -26,6 +26,33 @@ Triggers on the public webhook API need a Taskade Pro plan or higher. Actions th
 
 Two more platforms keep their own Taskade apps in their own repositories: [Taskade on Activepieces](https://www.activepieces.com/pieces/taskade) and [Taskade on Pipedream](https://pipedream.com/apps/taskade).
 
+## Capabilities by platform
+
+Each row is one area of Taskade. Each cell says what the platform can do there today. The Zapier column is the public version on Zapier. The n8n column is the version on npm. The Make column is the source in this repository. The API column uses the operation names of the [Action API v2](https://www.taskade.com/docs/actions). The [REST API v1](https://www.taskade.com/docs/rest) has most of them too.
+
+| Area | Zapier | n8n | Make (not listed yet) | Taskade API | Hosted MCP server |
+|---|---|---|---|---|---|
+| Workspaces and folders | Pick them in dropdowns | List workspaces, list folders | Pick them in dropdowns | `listSpaces`, `listFolders` | List workspaces and folders, browse a workspace as a file tree |
+| Projects | Create from Markdown or a template, copy, complete or restore, get the share link, find, read as Markdown | Create from Markdown or a template, copy, get, list, complete, restore, turn on the share link | Create from Markdown or a template, copy, get, list | Every operation to the left, plus `renameProject`, `archiveProject`, `exportProject`, `listProjectMembers` | Create, copy, rename, complete, share, read the full task tree |
+| Tasks | Create, update, complete or reopen, move, assign, set the due date or the note, delete, find | Create, update, complete, reopen, move, assign, set the date or the note, delete, list | Create, update, complete, move, assign, set the date or the note, delete, list | Every operation to the left, plus `unassignTask`, `deleteTaskDate`, `deleteTaskNote` | Every task write of the API |
+| Custom fields | Set a field value on a task | Set a field value on a task | Set a field value on a task | `listFields`, `setField` (add or rename a field), `setTaskFieldValue`, `deleteTaskFieldValue` | List fields, add or rename a field, set or clear a value |
+| AI agents and their knowledge | Prompt, create, generate from a description, update, find, add a project or a media file as knowledge, turn on public access | Prompt, generate from a description, get, list, add a project as knowledge | Prompt, generate from a description, list | Every operation to the left, plus `deleteAgent`, `listConversations`, `removeKnowledgeProject`, `removeKnowledgeMedia`, `updatePublicAgent` | Create, read, update, delete, prompt, read conversations, add or remove knowledge, turn on public access |
+| Automations | Run Automation starts an automation that begins with a webhook trigger | No ready step | No ready step | Send a `POST` to the webhook URL of an automation ([guide](https://www.taskade.com/docs/guides/webhooks)) | List automations, run one that starts **When asked**, read its runs, turn it on or off, change step fields, create one that starts Off |
+| Media | Add a media file to an AI agent by its ID | No ready step | No ready step | `uploadMedia`, `getMedia`, `listMedia`, `deleteMedia`, download | List and read media. No upload or delete |
+| Taskade events: task due, comment added, task assigned, project created, project assigned, member joined | Instant triggers | Taskade Trigger node, with signed deliveries | Instant Watch modules | Signed webhooks: `POST /webhooks` ([guide](https://www.taskade.com/docs/guides/webhooks#webhook-registration-api)) | No. Register webhooks with the API |
+| Taskade Genesis apps | No ready step | No ready step | No ready step | Export and import an app as a bundle: `exportBundle`, `importBundle`, `importBundleZip` | Read and edit the app source, ask Taskade EVE to build or change an app, copy an app kit |
+
+For a cell that says "No ready step", the Zapier action Custom API Call and the universal module of the Make app send a signed-in request to any endpoint of the Taskade API.
+
+Plan needs that the API enforces:
+
+- The Taskade event triggers of Zapier, n8n and Make, `POST /webhooks`, and automations that start from a webhook need the Taskade Pro plan or higher. On other plans, the API answers `402`. The Zapier Task Due trigger does not use the public webhook API.
+- Bundle export needs the Pro plan or higher.
+- The hosted MCP server works with each workspace on a paid plan.
+- A prompt to an AI agent and a generated AI agent use AI credits.
+
+Sources: the code in this repository, the [Action API v2 spec](https://www.taskade.com/api/documentation/v2/json), the [REST API v1 spec](https://www.taskade.com/api/documentation/v1/json), and the [hosted MCP guide](https://www.taskade.com/docs/mcp/hosted-mcp).
+
 ## Use Taskade from an AI agent
 
 The apps in this repository connect Taskade to automation platforms. An AI agent can also work in Taskade directly, through one of these paths:
@@ -37,7 +64,18 @@ The apps in this repository connect Taskade to automation platforms. An AI agent
   ```
 
 - **Public repositories.** [`taskade/mcp`](https://github.com/taskade/mcp) has the agent plugin and the local MCP server ([`@taskade/mcp-server`](https://www.npmjs.com/package/@taskade/mcp-server) on npm), and [`taskade/skills`](https://github.com/taskade/skills) has agent skills that build Taskade apps, AI agents and automations.
-- **Developer docs.** [taskade.com/docs](https://www.taskade.com/docs) has the API reference, the webhook guide and the MCP guides.
+- **Developer docs.** [taskade.com/docs](https://www.taskade.com/docs) has the API reference, the webhook guide and the MCP guides. [`llms.txt`](https://www.taskade.com/docs/llms.txt) lists every docs page with one line each, and each page has a Markdown copy.
+
+## Taskade Genesis and these integrations
+
+[Taskade Genesis](https://www.taskade.com/create) builds an app from one prompt. The app reads its data from the projects of the workspace that holds it, and it runs on the AI agents and automations of that workspace. These are the same projects, tasks, custom fields, AI agents and automations that the Zapier app, the n8n node, the Make app and the Taskade API read and write. Thus one Zap or workflow can feed the app, its AI agents and its automations at the same time.
+
+Two surfaces reach the app itself:
+
+- **Taskade API.** `POST /exportBundle` exports an app as a bundle with its projects, AI agents, automations, templates and app source. `POST /importBundle` and `POST /importBundleZip` install a bundle in a workspace as new items. Export needs the Pro plan or higher. Refer to the [bundles guide](https://www.taskade.com/docs/guides/bundles).
+- **Hosted MCP server.** An MCP client reads and edits the app source with `inspect_space` and `write_file`, and asks Taskade EVE to build or change an app. The user approves each Taskade EVE request in Taskade. Refer to the [hosted MCP guide](https://www.taskade.com/docs/mcp/hosted-mcp).
+
+The Zapier app, the n8n node and the Make app have no step that builds an app or edits its source.
 
 ## Recipes
 
@@ -88,7 +126,10 @@ Everything in this repository uses the public Taskade API, except the Zapier `ta
 | Projects: create, copy, templates, share links, Markdown export | [Create project](https://www.taskade.com/docs/actions/create-project) · [Export project](https://www.taskade.com/docs/actions/export-project) |
 | AI agents: create, generate, prompt, knowledge, public access | [Prompt agent](https://www.taskade.com/docs/actions/prompt-agent) · [List agents](https://www.taskade.com/docs/actions/list-agents) |
 | Workspaces and folders | [List spaces](https://www.taskade.com/docs/actions/list-spaces) · [List folders](https://www.taskade.com/docs/actions/list-folders) |
-| Full reference | [Action API v2](https://www.taskade.com/docs/actions) · [REST API v1](https://www.taskade.com/docs/rest) · [v2 spec](https://www.taskade.com/api/documentation/v2/json) · [v1 spec](https://www.taskade.com/api/documentation/v1/json) |
+| Media: upload, read, list, download, delete | [Upload media](https://www.taskade.com/docs/actions/upload-media) |
+| Automations: start one that begins with a webhook trigger. Pro plan and higher. | [Webhooks guide](https://www.taskade.com/docs/guides/webhooks) |
+| Bundles: export or import a Taskade Genesis app or a workspace with its projects, AI agents, automations and app source. Export needs the Pro plan or higher. | [Bundles guide](https://www.taskade.com/docs/guides/bundles) · [Export bundle](https://www.taskade.com/docs/actions/export-bundle) · [Import bundle](https://www.taskade.com/docs/actions/import-bundle) |
+| Full reference | [Action API v2](https://www.taskade.com/docs/actions) · [REST API v1](https://www.taskade.com/docs/rest) · [v2 OpenAPI page](https://www.taskade.com/api/documentation/v2) · [v1 OpenAPI page](https://www.taskade.com/api/documentation/v1) · [v2 spec](https://www.taskade.com/api/documentation/v2/json) · [v1 spec](https://www.taskade.com/api/documentation/v1/json) |
 
 A new instant trigger needs a new public webhook event first. [#10](https://github.com/taskade/integrations/issues/10) tracks the events that are not public yet.
 
@@ -161,6 +202,34 @@ zapier-platform logs --type=http --detailed
 - Move `task_due` to the public webhook API
 
 See the [Zapier Integration Guide](https://help.taskade.com/en/articles/8958540-zapier-integration) for end-user docs.
+
+## FAQ
+
+### What is Taskade Genesis?
+
+Taskade Genesis turns one prompt into a live, hosted app. The app runs on the projects, AI agents and automations of its workspace. Start at [taskade.com/create](https://www.taskade.com/create). [Taskade Genesis and these integrations](#taskade-genesis-and-these-integrations) tells how an integration reaches an app.
+
+### What can I automate with Taskade?
+
+You can automate tasks, projects, custom fields, AI agents and their knowledge, media, automations, Taskade events, and Taskade Genesis app bundles. [Capabilities by platform](#capabilities-by-platform) shows what Zapier, n8n, Make, the API and the MCP server can do in each area.
+
+### Does Taskade have an API?
+
+Yes. Taskade has a public REST API v1 and a public Action API v2, each with an OpenAPI spec ([v2](https://www.taskade.com/api/documentation/v2/json), [v1](https://www.taskade.com/api/documentation/v1/json)). Both accept a personal access token or OAuth2. The [API overview](https://www.taskade.com/docs/getting-started/api-overview) compares them.
+
+### Does Taskade have webhooks?
+
+Yes, in two directions. Taskade sends a signed webhook for each event in the [list of supported events](https://www.taskade.com/docs/guides/webhooks#supported-events), after you register a URL with `POST /webhooks`. Another app starts a Taskade automation with a `POST` to the webhook URL of that automation. Both need the Pro plan or higher.
+
+### Does Taskade have an MCP server?
+
+Yes. The hosted server is at `https://www.taskade.com/mcp`, for each workspace on a paid plan ([guide](https://www.taskade.com/docs/mcp/hosted-mcp)). The open source local server is [`@taskade/mcp-server`](https://www.npmjs.com/package/@taskade/mcp-server), from [`taskade/mcp`](https://github.com/taskade/mcp). [Choose a Taskade MCP path](https://www.taskade.com/docs/mcp/choose) compares them.
+
+### How do I connect Taskade to Zapier, n8n or Make?
+
+- **Zapier:** open [Taskade on Zapier](https://zapier.com/apps/taskade/integrations) and connect your Taskade account.
+- **n8n:** on self-hosted n8n, install the community node `n8n-nodes-taskade` ([steps](packages/n8n-nodes-taskade/README.md#installation)). On n8n Cloud, use the [n8n recipe](recipes/n8n.md) until n8n verifies the node.
+- **Make:** the Taskade app is not listed on Make yet. Use the [Make recipe](recipes/make.md).
 
 ## Related repos
 
