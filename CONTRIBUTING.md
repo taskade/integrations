@@ -7,6 +7,7 @@ Thank you for your help with the Taskade integrations. This repository holds thr
 | Zapier | [`src/`](src) | TypeScript, Yarn 1 (`yarn.lock`) |
 | n8n | [`packages/n8n-nodes-taskade`](packages/n8n-nodes-taskade) | TypeScript, npm (`package-lock.json`) |
 | Make | [`packages/make-app-taskade`](packages/make-app-taskade) | Make Apps Editor files (`.iml.jsonc`), no dependencies |
+| Mastra | [`packages/mastra-taskade`](packages/mastra-taskade) | TypeScript, npm (`package-lock.json`). Setup, checks and release: the [package README](packages/mastra-taskade/README.md#develop) |
 
 New here? Read [Build a trigger and an action](docs/build-a-trigger-and-an-action.md) first. It walks through one trigger and one action, file by file.
 
