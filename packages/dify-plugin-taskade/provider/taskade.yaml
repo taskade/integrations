@@ -1,0 +1,41 @@
+identity:
+  author: taskade
+  name: taskade
+  label:
+    en_US: Taskade
+    zh_Hans: Taskade
+  description:
+    en_US: Read and write Taskade workspaces, projects and tasks, create projects from Markdown, and prompt Taskade AI agents.
+    zh_Hans: 读写 Taskade 工作区、项目和任务，从 Markdown 创建项目，并向 Taskade AI 智能体发送提示。
+  icon: icon.png
+  icon_dark: icon.png
+  tags:
+    - productivity
+    - business
+credentials_for_provider:
+  api_key:
+    type: secret-input
+    required: true
+    label:
+      en_US: Personal access token
+      zh_Hans: 个人访问令牌
+    placeholder:
+      en_US: Paste your Taskade personal access token (tskdp_...)
+      zh_Hans: 粘贴你的 Taskade 个人访问令牌（tskdp_...）
+    help:
+      en_US: Create a token in Taskade under Settings > API. The plugin can do what your Taskade account can do in each workspace.
+      zh_Hans: 在 Taskade 的 Settings > API 中创建令牌。插件在每个工作区中的权限与你的 Taskade 账号相同。
+    url: https://www.taskade.com/settings/api
+tools:
+  - tools/list_workspaces.yaml
+  - tools/list_projects.yaml
+  - tools/list_tasks.yaml
+  - tools/get_project_markdown.yaml
+  - tools/create_task.yaml
+  - tools/complete_task.yaml
+  - tools/create_project.yaml
+  - tools/list_agents.yaml
+  - tools/prompt_agent.yaml
+extra:
+  python:
+    source: provider/taskade.py
