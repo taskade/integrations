@@ -1,87 +1,36 @@
-# Make app review: handoff
+# Make app: test scenarios and review checklist
 
-This file is the complete handoff to deploy, test, publish, and submit the Taskade app for the Make app review. Do the steps in order. The app already exists in Make: app ID `taskade-b3pzod`, zone `us1` (`https://us1.make.com`). `makecomapp.json` pairs this folder with that app.
+This file is a test plan for the Taskade app for Make, and the list of Make review rules that the app meets. You can run the test plan on your own Make app after you deploy this folder to it (see [README.md](README.md#deploy-changes)).
 
-The steps follow the Make developer documentation:
+The checklist follows the Make developer documentation:
 
 - [App review prerequisites](https://developers.make.com/custom-apps-documentation/app-review/prerequisites)
 - [Request app review](https://developers.make.com/custom-apps-documentation/app-review/request-app-review)
 - [App visibility](https://developers.make.com/custom-apps-documentation/create-your-first-app/app-visibility)
-- [Deploy changes from a local app](https://developers.make.com/custom-apps-documentation/get-started/choose-how-to-build-your-custom-app/apps-sdk/local-development-for-apps/deploy-changes-from-local-app-to-make-app)
-- [API key](https://help.make.com/api-key) (Make Help Center)
 
-## 0. Before you start
+## Before you test
 
 | You need | Why |
 |---|---|
-| The Make account that owns `taskade-b3pzod` | A custom app has one owner account. Only that account can deploy, publish, and request the review ([Develop apps collaboratively](https://developers.make.com/custom-apps-documentation/get-started/choose-how-to-build-your-custom-app/apps-sdk/develop-apps-collaboratively)). |
-| The Make organization of that account on a paid plan | Since 2026-12-03, Make allows custom app editing only for organizations on a paid plan and for selected partners. On the Free plan, every edit fails with `423` "Editing custom apps is temporarily paused" ([Make status](https://status.make.com/incidents/t75kqkbrj09y)). |
-| VS Code with the [Make Apps Editor](https://marketplace.visualstudio.com/items?itemName=Integromat.apps-sdk) extension | It deploys this folder to the app. |
-| A Taskade account on the Pro plan or higher, with a verified email | Watch modules need webhooks (Pro or higher). Only a verified account can create an OAuth2 application. |
+| This folder deployed to your Make app | The scenarios use the modules of this source. |
+| A Taskade account on the Pro plan or higher | Watch modules need webhooks, which need Pro or higher. |
 | A second Taskade account, member of the same test workspace | Taskade sends comment and assignment events only to the person who gets the notification, never for your own action. |
 | A test workspace with no personal data | Make reviewers read the scenario logs. |
+| For the **Taskade** (OAuth2) connection: an OAuth2 application of your own in Taskade | The **Client ID** help of the connection names the redirect URL. See [Taskade authentication](https://docs.taskade.com/developers/authentication). The **Taskade (personal access token)** connection needs no application. |
 
-## 1. Merge order
+## Test scenarios
 
-1. Merge the pull request that changes this folder into `master`. The `Make app` check (`node packages/make-app-taskade/test/validate.mjs`) must be green.
-2. Pull `master`. Deploy only from `master`, so that the app in Make and this folder stay the same.
+Build each scenario by hand in the scenario editor of your Make organization. Use the custom app **Taskade** that you deployed. Name each scenario as in the headings below.
 
-Issue #33 stays open until Make approves the app.
-
-## 2. Deploy the current source
-
-1. Sign in to `https://us1.make.com` with the owner account of the app.
-2. Create a Make API token: click your profile icon and select **Profile**. Open the **API access** tab and click **API token**.
-   - Organization: the organization that holds the app. A token works only for its organization and its zone.
-   - Scopes: `sdk-apps:read` and `sdk-apps:write`.
-   - Expiration: 7 days is enough for this work.
-3. Save the token in `packages/make-app-taskade/.secrets/apikey`. The `.secrets/` folder is in `.gitignore`. Never commit it.
-4. Open the repository in VS Code. Right-click `packages/make-app-taskade/makecomapp.json` and select **Deploy to Make**. Select the origin **Taskade (us1)**.
-5. If the extension asks how to pair a component, select the remote component with the same name. Do not select **create new**: every component is already paired.
-6. In Make, open **Custom apps** > **Taskade**. Check that it lists 25 modules, 8 RPCs, 6 webhooks, and 2 connections, and that the module labels are in sentence case (for example **Watch new projects**, **Make an API call**).
-7. Open the app settings. Check the label `Taskade`, the description `Create tasks and projects, prompt AI agents, and react to Taskade events.`, and the icon. If the icon is missing, upload `assets/icon-512.png` (512 x 512 PNG, dark glyph on a transparent background).
-
-If the deploy fails with `423`, the organization is not on a paid plan (see section 0). If it fails with `401`, the token expired or belongs to another organization or zone.
-
-## 3. Create the Taskade OAuth2 application for Make
-
-1. Sign in to Taskade with the company account that owns integrations. Open **Settings > API > OAuth2 Applications** and create an application:
-
-   | Field | Value |
-   |---|---|
-   | Name | `Make` |
-   | Description | `Official Taskade app for Make` |
-   | Homepage URL | `https://www.make.com` |
-   | Redirect URL | `https://www.make.com/oauth/cb/app` |
-   | Logo | Leave empty |
-
-   Taskade compares the redirect URL exactly. Copy it with no trailing slash. One Taskade account can hold at most 5 OAuth2 applications.
-2. Copy the client ID and the client secret.
-
-## 4. Enter the common data
-
-1. In Make, open **Custom apps** > **Taskade** > **Connections** > **Taskade** (the OAuth2 connection, not the personal access token one).
-2. Open the **Common data** tab and enter:
-
-   ```json
-   { "clientId": "<client ID>", "clientSecret": "<client secret>" }
-   ```
-
-3. Save. The common data stays in Make. `makecomapp.json` sets `common: null` for both connections, so a deploy never reads or writes it. Never put these values in this repository.
-
-## 5. Test with scenarios
-
-Build each scenario by hand in the scenario editor of the owner account. Use the custom app **Taskade** (the one with the custom app tag). Name each scenario as in the headings below, so that the review form can link them.
-
-### 5.1 Connections
+### Connections
 
 | Step | Look for |
 |---|---|
-| In any Taskade module, add a **Taskade** connection and sign in to Taskade | The Taskade consent page shows the application `Make`. The new connection shows `@<your handle>` after its name. |
+| In any Taskade module, add a **Taskade** connection and sign in to Taskade | The Taskade consent page shows the name of your OAuth2 application. The new connection shows `@<your handle>` after its name. |
 | Add a **Taskade (personal access token)** connection with a token from Taskade **Settings > API** (it starts with `tskdp_`) | The connection shows `@<your handle>`. |
 | Add one more token connection with a wrong token | The error `[401] Taskade rejected the personal access token. Create a new token in Taskade under Settings > API.` |
 
-### 5.2 Scenario A: all actions in one chain
+### Scenario A: all actions in one chain
 
 Use the **Taskade** (OAuth2) connection in every module. Click **Run once**. Every module must end with a green check.
 
@@ -109,7 +58,7 @@ Look for: module 13 outputs Icon, Completed, Archived, Workspace color, and Tags
 
 Generate an AI agent and Prompt an AI agent use Taskade AI credits.
 
-### 5.3 Scenario B: searches
+### Scenario B: searches
 
 Use the **Taskade (personal access token)** connection here, so that the logs show both connections. List tasks reads 1000 tasks in each request, so the paging test needs a project with more than 1000 tasks. Create it once:
 
@@ -133,7 +82,7 @@ Then build scenario B:
 
 Click **Run once**. Look for: List tasks returns all 1050 tasks as bundles, and its log shows two requests to `/v2/listTasks` (the second one has `after`). Each search sits at the end of its route.
 
-### 5.4 Scenario C: one scenario for each Watch module
+### Scenario C: one scenario for each Watch module
 
 Make six scenarios. Each holds one Watch module and nothing else: Watch tasks due, Watch new comments, Watch task assignments, Watch new projects, Watch project assignments, Watch new project members.
 
@@ -154,27 +103,27 @@ For each one:
    | Watch new project members | The second account joins one of your projects |
 
 5. Look for: the scenario history shows one run with one bundle for each event.
-6. Leave the scenario and its webhook in place for the review. After approval, delete the webhook on the Make **Webhooks** page, and check that Taskade **Settings > API** no longer lists it.
+6. Delete the webhook on the Make **Webhooks** page when you no longer need it. Look for: Taskade **Settings > API** no longer lists it. Keep it while a review of your app runs.
 
-### 5.5 Scenario C2: workspace filter
+### Scenario C2: workspace filter
 
 1. Add **Watch new projects** and create a new webhook. In **Workspaces**, select the test workspace. Leave **Folder IDs** empty.
 2. Turn the scenario on.
 3. Create a project in the test workspace (not in a folder). Look for: one bundle.
 4. Create a project in a folder of that workspace. Look for: no bundle. A workspace does not include its folders. To get folder events, add the folder ID to **Folder IDs**.
 
-### 5.6 Scenario D: an API error
+### Scenario D: an API error
 
 1. Add **Get a project**. The Project field opens in map mode. Enter `doesNotExist0000`.
 2. Click **Run once**. Look for: the module fails with an error that starts with `[404]`.
 
-### 5.7 Before the review
+### Before you request a review
 
 - Run every scenario again right before you request the review, and after every fix: A, B, and D with **Run once**, and C and C2 by making each event happen again in Taskade. Make keeps logs for a limited time only.
 - Delete test connections that you do not use in a scenario (for example the connection with the wrong token).
-- Copy the URL of each scenario from the browser address bar. The review form needs them.
+- Copy the URL of each scenario from the browser address bar. The Make review form asks for links to the test scenarios and to one scenario with an API error.
 
-## 6. Review prerequisites
+## Review prerequisites
 
 | Make requirement | Status in this app |
 |---|---|
@@ -192,50 +141,17 @@ For each one:
 | Interfaces match the output | Done: each interface lists the fields of the API response, and `test/validate.mjs` checks that every sample key is in the interface. |
 | Dates are formatted in parameters and typed in interfaces | Done: Set a task date uses `formatDate()`. Due dates in Watch tasks due are `date` fields. |
 | Searches, triggers, and RPCs have a limit and use pagination | Done for searches and RPCs: an optional `limit` parameter (default 10) or `response.limit`, cursor paging for tasks (1000 tasks for each request, the API maximum), page paging for projects, members, and templates. Instant triggers produce one bundle per webhook call, so they have no limit. |
-| Each module is in a test scenario | Section 5: A has 16 modules, B has 3, C has 6. |
-| No test modules or test connections left | Section 5.7. Make cannot delete a component of a published app. |
+| Each module is in a test scenario | [Test scenarios](#test-scenarios): A has 16 modules, B has 3, C has 6. |
+| No test modules or test connections left | [Before you request a review](#before-you-request-a-review). Make cannot delete a component of a published app. |
 
-## 7. Publish
+## Publish and review
 
-The steps follow [Request app review](https://developers.make.com/custom-apps-documentation/app-review/request-app-review). Do not use the Community app form (`f.make.com/submit-your-app`). That form lists a partner app with no Make review, and users must install it from an invite link.
+These steps follow [Request app review](https://developers.make.com/custom-apps-documentation/app-review/request-app-review).
 
-1. Check that the app has no test module, RPC, webhook, or connection that you do not want to keep.
-2. Open **Custom apps** > **Taskade** > **Review (New)**. Under **Publishing**, click **Publish app**.
-
-> **Warning:** Publishing cannot be undone. After you publish, you cannot delete the app, make it private again, or delete any module or other component. To retire a component later, rename it to `[DO NOT USE] ...` and hide it ([App visibility](https://developers.make.com/custom-apps-documentation/create-your-first-app/app-visibility)).
-
-## 8. Make each module visible
-
-1. Open the **Modules** tab of the app.
-2. Make all 25 modules visible. A hidden module keeps working in existing scenarios, but it is not in the module picker of a new scenario.
-
-## 9. Request the review
-
-Under **Publishing**, click **Prepare for review**, and fill in the form:
-
-| Field | Value | Who gives it |
-|---|---|---|
-| Author name | The name of the person who maintains the app | A person |
-| Your relationship to the vendor | Select the option that says you are the vendor (Taskade builds this app) | Prepared |
-| Apply for the Make Solution Partner program | Leave it clear, unless Taskade decided to apply | A person |
-| Company name (ISV) | `Taskade` | Prepared |
-| Company logo | `assets/icon-512.png` (PNG, transparent background, dark pixels) | Prepared |
-| Support contact: Name | The name of the support contact | A person |
-| Support contact: Email | `hello@taskade.com`, or the support address the company prefers. Make sends support and maintenance requests here. | A person confirms |
-| Test scenarios | The URLs of scenario A, scenario B, the six scenarios C, and scenario C2 | Section 5.7 |
-| Scenario with an API error | The URL of scenario D | Section 5.7 |
-| API documentation link | `https://www.taskade.com/api/documentation/v2` | Prepared |
-| Software homepage | `https://www.taskade.com` | Prepared |
-| Categories | At least one category, with one subcategory for each. For example Productivity, with To-do Lists and Team Collaboration. | A person confirms |
-| Rights and compliance | Read both declarations and select both | A person |
-
-When the checklist on the right shows **Ready to submit**, click **Submit for review**. **Review history** on the same tab shows the stage. Make sends its findings by email. After each fix: merge, deploy (section 2), run the scenarios again (section 5.7), and reply to the email.
-
-## 10. After approval
-
-- Make gives the owner account a development version of the app (the one with the custom app tag). Deploy every later change there first, and test it with **Run once**.
-- Changes to modules, connections, RPCs, webhooks, the theme, or the logo of an approved app need Make approval. Open the **Review** tab, update the form with links to scenarios that show the change, and submit it ([Approval of changes](https://developers.make.com/custom-apps-documentation/app-maintenance/updating-your-app/approved-apps/approval-of-changes-in-approved-app)).
-- Make asks for an API checkup every six months, and sends validated user issues by email. If an issue stays open, Make can fix the app itself ([Terms of approved app maintenance](https://developers.make.com/custom-apps-documentation/app-maintenance/terms-of-approved-app-maintenance)).
+- Publishing cannot be undone. After you publish, you cannot delete the app, make it private again, or delete a module or other component ([App visibility](https://developers.make.com/custom-apps-documentation/create-your-first-app/app-visibility)). Remove test components before you publish.
+- After you publish, make each module visible on the **Modules** tab. A hidden module is not in the module picker of a new scenario.
+- Request the review on the **Review (New)** tab of your app, with links to the test scenarios above.
+- Changes to an approved app need Make approval ([Approval of changes](https://developers.make.com/custom-apps-documentation/app-maintenance/updating-your-app/approved-apps/approval-of-changes-in-approved-app)).
 
 ## Known limits
 

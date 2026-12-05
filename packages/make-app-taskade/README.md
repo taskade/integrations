@@ -2,7 +2,7 @@
 
 The source of the official Taskade app for [Make](https://www.make.com). The app runs on the [Taskade Public API v2](https://www.taskade.com/api/documentation/v2). It uses the local development layout of the Make Apps Editor for VS Code: one `makecomapp.json` manifest, and one folder per component.
 
-To publish the app, follow [SUBMISSION.md](SUBMISSION.md).
+To test the app and check it against the Make review rules, follow [SUBMISSION.md](SUBMISSION.md).
 
 ## What the app has
 
@@ -64,7 +64,7 @@ CI runs it in the `Make app` workflow (`.github/workflows/make-app.yml`).
 
 1. Install the [Make Apps Editor](https://marketplace.visualstudio.com/items?itemName=Integromat.apps-sdk) extension for VS Code.
 2. Put a Make API token with the `sdk-apps:read` and `sdk-apps:write` scopes in `.secrets/apikey`. The `.secrets/` folder is ignored by git.
-3. Check the origin in `makecomapp.json`. It pairs the app `taskade-b3pzod` on `https://us1.make.com/api`. For an app in another zone or organization, add an origin with that zone URL and app ID.
+3. In `makecomapp.json`, add an origin for your own app: the API URL of your zone (for example `https://<zone>.make.com/api`) and your app ID.
 4. Right-click `makecomapp.json` and select **Deploy to Make**.
 
 After Make approves the app, deploy changes to the development version first, test them, and then promote them. Refer to [Manage testing and production app versions](https://developers.make.com/custom-apps-documentation/get-started/choose-how-to-build-your-custom-app/apps-sdk/manage-testing-and-production-app-versions).
