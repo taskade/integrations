@@ -62,5 +62,5 @@ jobs:
       - run: pip install -e . --group test --group lint
       - run: ruff check .
       - run: ruff format --check .
-      - run: mypy langchain_taskade
+      - run: mypy langchain_taskade tests
       - run: pytest

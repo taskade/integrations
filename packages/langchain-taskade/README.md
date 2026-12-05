@@ -32,7 +32,7 @@ An OAuth2 access token also works in `TASKADE_API_KEY`. Never commit a token. If
 |---|---|---|
 | `taskade_list_workspaces` | `listSpaces` | Lists the workspaces that you can access |
 | `taskade_list_projects` | `listProjects` | Lists the projects in a workspace |
-| `taskade_list_tasks` | `listTasks` | Lists the tasks in a project (up to 1000) |
+| `taskade_list_tasks` | `listTasks` | Lists the tasks in a project, up to 1000 in one call. The `after` input reads the next page |
 | `taskade_export_project` | `exportProject` | Reads a whole project as Markdown |
 | `taskade_create_task` | `createTask` | Adds a task at the end of a project |
 | `taskade_complete_task` | `completeTask` | Marks a task as complete |
@@ -51,8 +51,8 @@ from langchain_taskade import TaskadeToolkit
 
 tools = TaskadeToolkit().get_tools()
 
-# Use any chat model that supports tool calling.
-agent = create_agent("openai:gpt-6.1-sol", tools)
+# Set a chat model that supports tool calling, as a "provider:model" string.
+agent = create_agent(model="...", tools=tools)
 
 result = agent.invoke(
     {
@@ -67,7 +67,7 @@ result = agent.invoke(
 print(result["messages"][-1].content)
 ```
 
-`create_agent` is in the `langchain` package (`pip install langchain`). The `openai:` model also needs `pip install langchain-openai` and `OPENAI_API_KEY`.
+`create_agent` is in the `langchain` package (`pip install langchain`). The model provider also needs its own LangChain package and API key. Refer to the [LangChain models guide](https://docs.langchain.com/oss/python/langchain/models).
 
 ## Read-only tools
 
@@ -110,14 +110,14 @@ pip install --upgrade pip
 pip install -e . --group test --group lint
 pytest                     # offline: pytest-socket blocks the network
 ruff check . && ruff format --check .
-mypy langchain_taskade
+mypy langchain_taskade tests
 ```
 
 The tests include the LangChain standard unit tests for tools (`langchain-tests`).
 
 ## Release
 
-A maintainer bumps `version` in `pyproject.toml`, merges it, then pushes the tag `langchain-taskade-v<version>` from `master`. The workflow [`publish-langchain-taskade.yml`](../../.github/workflows/publish-langchain-taskade.yml) tests, builds and publishes to PyPI through trusted publishing.
+A maintainer bumps `version` in `pyproject.toml`, merges it, then pushes the tag `langchain-taskade-v<version>` from `master`. The workflow [`publish-langchain-taskade.yml`](https://github.com/taskade/integrations/blob/master/.github/workflows/publish-langchain-taskade.yml) tests, builds and publishes to PyPI through trusted publishing.
 
 ## License
 

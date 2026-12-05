@@ -49,6 +49,10 @@ class _ListTasksInput(_ProjectInput):
         "Leave it out to list both.",
     )
     limit: int = Field(default=100, ge=1, le=1000, description="Max tasks to return")
+    after: str | None = Field(
+        default=None,
+        description="For the next page: the id of the last task of the previous page",
+    )
 
 
 class _CreateTaskInput(_ProjectInput):
@@ -107,7 +111,9 @@ class TaskadeListTasksTool(_TaskadeTool):
     name: str = "taskade_list_tasks"
     description: str = (
         "List the tasks in a Taskade project. Returns the id, text and completed "
-        "flag of each task, and the parentId of each subtask."
+        "flag of each task, and the parentId of each subtask. One call returns at "
+        "most `limit` tasks (up to 1000). To read the next page, call again with "
+        "after set to the id of the last task."
     )
     args_schema: type[BaseModel] = _ListTasksInput
 
@@ -116,11 +122,14 @@ class TaskadeListTasksTool(_TaskadeTool):
         project_id: str,
         completed: bool | None = None,
         limit: int = 100,
+        after: str | None = None,
         **kwargs: Any,
     ) -> Any:
         body: dict[str, Any] = {"projectId": project_id, "limit": limit}
         if completed is not None:
             body["completed"] = completed
+        if after is not None:
+            body["after"] = after
         return self.api_wrapper.call("listTasks", body)["items"]
 
 

@@ -202,3 +202,51 @@ def test_toolkit_shares_one_wrapper() -> None:
     ]
     assert all(isinstance(tool, BaseTool) for tool in tools)
     assert all(tool.api_wrapper is api_wrapper for tool in tools)  # type: ignore[attr-defined]
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        httpx.ConnectTimeout("timed out"),
+        httpx.ConnectError("connection refused"),
+    ],
+)
+def test_network_error_goes_back_to_the_model(
+    monkeypatch: pytest.MonkeyPatch, error: httpx.HTTPError
+) -> None:
+    def fail(url: str, **kwargs: Any) -> httpx.Response:
+        raise error
+
+    monkeypatch.setattr(httpx, "post", fail)
+    result = TaskadeListWorkspacesTool(api_wrapper=wrapper()).invoke({})
+    assert result == f"Could not reach the Taskade API: {type(error).__name__}"
+
+
+def test_rate_limit_passes_on_retry_after(monkeypatch: pytest.MonkeyPatch) -> None:
+    payload = {"ok": False, "code": "TOO_MANY_REQUESTS", "message": "Slow down"}
+    monkeypatch.setattr(
+        httpx,
+        "post",
+        lambda url, **kwargs: httpx.Response(
+            429, json=payload, headers={"Retry-After": "30"}
+        ),
+    )
+    result = TaskadeListWorkspacesTool(api_wrapper=wrapper()).invoke({})
+    assert result == (
+        "Taskade API listSpaces failed with HTTP 429 TOO_MANY_REQUESTS: "
+        "Slow down (retry after 30 seconds)"
+    )
+
+
+def test_ok_false_with_http_200(api: Callable[[int, Any], Sent]) -> None:
+    api(200, {"ok": False})
+    result = TaskadeListWorkspacesTool(api_wrapper=wrapper()).invoke({})
+    assert result == "Taskade API listSpaces failed with HTTP 200 ERROR: no message"
+
+
+def test_list_tasks_next_page(api: Callable[[int, Any], Sent]) -> None:
+    sent = api(200, {"ok": True, "items": []})
+    tool = TaskadeListTasksTool(api_wrapper=wrapper())
+    tool.invoke({"project_id": "p1", "limit": 2, "after": "t2"})
+    assert sent[0]["json"] == {"projectId": "p1", "limit": 2, "after": "t2"}
+    assert "after" in tool.description

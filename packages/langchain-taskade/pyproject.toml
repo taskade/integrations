@@ -53,3 +53,4 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.mypy]
 strict = true
+plugins = ["pydantic.mypy"]

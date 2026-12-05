@@ -37,19 +37,29 @@ class TaskadeAPIWrapper(BaseModel):
     def call(self, operation: str, body: dict[str, Any]) -> dict[str, Any]:
         """Send `POST <base_url>/<operation>` and return the JSON reply.
 
-        Raises `ToolException` with the API error code and message when the reply
-        is not `ok`, so that an agent can read the error and try again.
+        Raises `ToolException` when the request fails or the reply is not `ok`, so
+        that an agent can read the error and try again. The message has the API
+        error code and message, and the `Retry-After` wait when the API sends one.
         """
-        response = httpx.post(
-            f"{self.base_url}/{operation}",
-            json=body,
-            headers={"Authorization": f"Bearer {self.api_key.get_secret_value()}"},
-            timeout=self.timeout,
-        )
+        try:
+            response = httpx.post(
+                f"{self.base_url}/{operation}",
+                json=body,
+                headers={"Authorization": f"Bearer {self.api_key.get_secret_value()}"},
+                timeout=self.timeout,
+            )
+        except httpx.HTTPError as exc:
+            # Name only the error class: the request holds the token.
+            msg = f"Could not reach the Taskade API: {type(exc).__name__}"
+            raise ToolException(msg) from None
+        retry_after = response.headers.get("Retry-After")
+        retry = f" (retry after {retry_after} seconds)" if retry_after else ""
         try:
             data = response.json()
         except ValueError:
-            msg = f"Taskade API {operation} returned HTTP {response.status_code}."
+            msg = (
+                f"Taskade API {operation} returned HTTP {response.status_code}.{retry}"
+            )
             raise ToolException(msg) from None
         if (
             response.is_error
@@ -61,7 +71,7 @@ class TaskadeAPIWrapper(BaseModel):
             message = error.get("message") or "no message"
             msg = (
                 f"Taskade API {operation} failed with HTTP {response.status_code} "
-                f"{code}: {message}"
+                f"{code}: {message}{retry}"
             )
             raise ToolException(msg)
         return data
