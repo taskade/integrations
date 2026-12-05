@@ -9,11 +9,11 @@ To publish the app, follow [SUBMISSION.md](SUBMISSION.md).
 | Component | Items |
 |---|---|
 | Connections | `taskade` (OAuth2, the default), `taskade-token` (personal access token, the alternative connection on every module) |
-| Instant triggers | Watch Tasks Due, Watch New Comments, Watch Task Assignments, Watch New Projects, Watch Project Assignments, Watch New Project Members |
+| Instant triggers | Watch tasks due, Watch new comments, Watch task assignments, Watch new projects, Watch project assignments, Watch new project members |
 | Webhooks | One dedicated, attached webhook per trigger. Attach calls `POST /v2/webhooks` with one event and an optional workspace filter. Detach calls `DELETE /v2/webhooks/{id}`. |
-| Actions | Create a Task, Update a Task, Complete a Task, Move a Task, Assign a Task, Set a Task Date, Set a Task Note, Set a Task Custom Field, Delete a Task, Create a Project, Create a Project from a Template, Copy a Project, Get a Project, Prompt an AI Agent, Generate an AI Agent |
-| Searches | List Tasks (cursor paging), List Projects, List AI Agents |
-| Universal | Make an API Call (the user enters a path, the host `https://www.taskade.com/api` is fixed) |
+| Actions | Create a task, Update a task, Complete a task, Move a task, Assign a task, Set a task date, Set a task note, Set a task custom field, Delete a task, Create a project, Create a project from a template, Copy a project, Get a project, Prompt an AI agent, Generate an AI agent |
+| Searches | List tasks (cursor paging), List projects, List AI agents |
+| Universal | Make an API call (the user enters a path, the host `https://www.taskade.com/api` is fixed) |
 | RPCs | listWorkspaces, listFolders, listProjects, listTasks, listAgents, listFields, listMembers, listTemplates |
 
 ## Layout
@@ -33,7 +33,7 @@ test/validate.mjs            static checks
 
 Design notes:
 
-- The base URL is `https://www.taskade.com/api`, and modules call `/v2/<operation>`. The universal module fixes the same host and takes a path such as `v1/...` or `v2/...`, with no leading slash. Thus a mapped value cannot send the token to another host, as the Make review asks.
+- The base URL is `https://www.taskade.com/api`, and modules call `/v2/<operation>`. The universal module fixes the same host and takes a path such as `/v1/...` or `/v2/...`. It drops one leading slash, so `v2/...` also works. Thus a mapped value cannot send the token to another host, as the Make review asks.
 - The OAuth2 and the token connections both store the token as `connection.accessToken`, so one base header serves both.
 - A Workspace select has a nested Folder select. Modules send `ifempty(folderId, spaceId)`, because the API accepts a workspace ID or a folder ID.
 - Taskade signs webhook deliveries (`X-Taskade-Signature`), but a Make webhook cannot read the raw request body, so the app does not check the signature. Each dedicated webhook URL is secret to its scenario.
@@ -51,7 +51,8 @@ The script checks:
 - Connection, webhook, and `rpc://` references resolve.
 - Each module is in exactly one group.
 - The base and the connections sanitize secrets and handle errors.
-- Search modules and RPCs have a limit. The universal module fixes the Taskade host.
+- Search modules and RPCs have a limit. The limit of a search module is optional. The universal module fixes the Taskade host.
+- Module labels use sentence case.
 - Date parameters go through `formatDate()`.
 - Every `parameters.x` in a communication exists, and every sample key is in the interface.
 - Every `{{ }}` expression is balanced.
@@ -63,7 +64,7 @@ CI runs it in the `Make app` workflow (`.github/workflows/make-app.yml`).
 
 1. Install the [Make Apps Editor](https://marketplace.visualstudio.com/items?itemName=Integromat.apps-sdk) extension for VS Code.
 2. Put a Make API token with the `sdk-apps:read` and `sdk-apps:write` scopes in `.secrets/apikey`. The `.secrets/` folder is ignored by git.
-3. Fill the `-FILL-ME-` values of the origin in `makecomapp.json` (zone URL and app ID).
+3. Check the origin in `makecomapp.json`. It pairs the app `taskade-b3pzod` on `https://us1.make.com/api`. For an app in another zone or organization, add an origin with that zone URL and app ID.
 4. Right-click `makecomapp.json` and select **Deploy to Make**.
 
 After Make approves the app, deploy changes to the development version first, test them, and then promote them. Refer to [Manage testing and production app versions](https://developers.make.com/custom-apps-documentation/get-started/make-apps-editor/apps-sdk/manage-testing-and-production-app-versions).

@@ -33,7 +33,7 @@
         },
         "webhook": {
             "task-due": {
-                "label": "Tasks Due",
+                "label": "Tasks due",
                 "webhookType": "web",
                 "connection": "taskade",
                 "altConnection": "taskade-token",
@@ -47,7 +47,7 @@
                 }
             },
             "comment-created": {
-                "label": "New Comments",
+                "label": "New comments",
                 "webhookType": "web",
                 "connection": "taskade",
                 "altConnection": "taskade-token",
@@ -61,7 +61,7 @@
                 }
             },
             "task-assigned": {
-                "label": "Task Assignments",
+                "label": "Task assignments",
                 "webhookType": "web",
                 "connection": "taskade",
                 "altConnection": "taskade-token",
@@ -75,7 +75,7 @@
                 }
             },
             "project-created": {
-                "label": "New Projects",
+                "label": "New projects",
                 "webhookType": "web",
                 "connection": "taskade",
                 "altConnection": "taskade-token",
@@ -89,7 +89,7 @@
                 }
             },
             "project-assigned": {
-                "label": "Project Assignments",
+                "label": "Project assignments",
                 "webhookType": "web",
                 "connection": "taskade",
                 "altConnection": "taskade-token",
@@ -103,7 +103,7 @@
                 }
             },
             "project-joined": {
-                "label": "New Project Members",
+                "label": "New project members",
                 "webhookType": "web",
                 "connection": "taskade",
                 "altConnection": "taskade-token",
@@ -119,7 +119,7 @@
         },
         "module": {
             "watchTasksDue": {
-                "label": "Watch Tasks Due",
+                "label": "Watch tasks due",
                 "description": "Triggers when a task reaches its due date.",
                 "moduleType": "instant_trigger",
                 "connection": "taskade",
@@ -134,7 +134,7 @@
                 }
             },
             "watchComments": {
-                "label": "Watch New Comments",
+                "label": "Watch new comments",
                 "description": "Triggers when someone else comments on a task in a project you are a member of.",
                 "moduleType": "instant_trigger",
                 "connection": "taskade",
@@ -149,7 +149,7 @@
                 }
             },
             "watchTaskAssignments": {
-                "label": "Watch Task Assignments",
+                "label": "Watch task assignments",
                 "description": "Triggers when someone else assigns a task to you.",
                 "moduleType": "instant_trigger",
                 "connection": "taskade",
@@ -164,8 +164,8 @@
                 }
             },
             "watchProjects": {
-                "label": "Watch New Projects",
-                "description": "Triggers when a project is created.",
+                "label": "Watch new projects",
+                "description": "Triggers when a new project is created.",
                 "moduleType": "instant_trigger",
                 "connection": "taskade",
                 "altConnection": "taskade-token",
@@ -179,7 +179,7 @@
                 }
             },
             "watchProjectAssignments": {
-                "label": "Watch Project Assignments",
+                "label": "Watch project assignments",
                 "description": "Triggers when someone else assigns a project to you.",
                 "moduleType": "instant_trigger",
                 "connection": "taskade",
@@ -194,7 +194,7 @@
                 }
             },
             "watchProjectMembers": {
-                "label": "Watch New Project Members",
+                "label": "Watch new project members",
                 "description": "Triggers when someone joins a project.",
                 "moduleType": "instant_trigger",
                 "connection": "taskade",
@@ -209,8 +209,8 @@
                 }
             },
             "createTask": {
-                "label": "Create a Task",
-                "description": "Creates a task in a project.",
+                "label": "Create a task",
+                "description": "Creates a new task in a project.",
                 "moduleType": "action",
                 "actionCrud": "create",
                 "connection": "taskade",
@@ -225,8 +225,8 @@
                 }
             },
             "updateTask": {
-                "label": "Update a Task",
-                "description": "Replaces the text of a task.",
+                "label": "Update a task",
+                "description": "Updates the text of a task.",
                 "moduleType": "action",
                 "actionCrud": "update",
                 "connection": "taskade",
@@ -241,7 +241,7 @@
                 }
             },
             "completeTask": {
-                "label": "Complete a Task",
+                "label": "Complete a task",
                 "description": "Marks a task as complete. A recurring task moves to its next date instead.",
                 "moduleType": "action",
                 "actionCrud": "update",
@@ -257,7 +257,7 @@
                 }
             },
             "deleteTask": {
-                "label": "Delete a Task",
+                "label": "Delete a task",
                 "description": "Deletes a task and its subtasks.",
                 "moduleType": "action",
                 "actionCrud": "delete",
@@ -273,7 +273,7 @@
                 }
             },
             "moveTask": {
-                "label": "Move a Task",
+                "label": "Move a task",
                 "description": "Moves a task to another position in its project.",
                 "moduleType": "action",
                 "actionCrud": "update",
@@ -289,7 +289,7 @@
                 }
             },
             "assignTask": {
-                "label": "Assign a Task",
+                "label": "Assign a task",
                 "description": "Adds assignees to a task. Current assignees stay assigned.",
                 "moduleType": "action",
                 "actionCrud": "update",
@@ -305,7 +305,7 @@
                 }
             },
             "setTaskDate": {
-                "label": "Set a Task Date",
+                "label": "Set a task date",
                 "description": "Sets the date of a task, with an optional time.",
                 "moduleType": "action",
                 "actionCrud": "update",
@@ -321,7 +321,7 @@
                 }
             },
             "setTaskNote": {
-                "label": "Set a Task Note",
+                "label": "Set a task note",
                 "description": "Creates or replaces the note of a task.",
                 "moduleType": "action",
                 "actionCrud": "update",
@@ -337,7 +337,7 @@
                 }
             },
             "setTaskField": {
-                "label": "Set a Task Custom Field",
+                "label": "Set a task custom field",
                 "description": "Sets the value of a custom field on a task.",
                 "moduleType": "action",
                 "actionCrud": "update",
@@ -353,8 +353,8 @@
                 }
             },
             "createProject": {
-                "label": "Create a Project",
-                "description": "Creates a project from Markdown. The first heading becomes the project title.",
+                "label": "Create a project",
+                "description": "Creates a new project from Markdown. The first heading becomes the project title.",
                 "moduleType": "action",
                 "actionCrud": "create",
                 "connection": "taskade",
@@ -369,8 +369,8 @@
                 }
             },
             "createProjectFromTemplate": {
-                "label": "Create a Project from a Template",
-                "description": "Creates a project from one of your project templates.",
+                "label": "Create a project from a template",
+                "description": "Creates a new project from one of your project templates.",
                 "moduleType": "action",
                 "actionCrud": "create",
                 "connection": "taskade",
@@ -385,7 +385,7 @@
                 }
             },
             "copyProject": {
-                "label": "Copy a Project",
+                "label": "Copy a project",
                 "description": "Copies a project to a workspace or folder.",
                 "moduleType": "action",
                 "actionCrud": "create",
@@ -401,8 +401,8 @@
                 }
             },
             "getProject": {
-                "label": "Get a Project",
-                "description": "Retrieves a project by ID.",
+                "label": "Get a project",
+                "description": "Returns information about a specific project by its ID.",
                 "moduleType": "action",
                 "actionCrud": "read",
                 "connection": "taskade",
@@ -417,7 +417,7 @@
                 }
             },
             "promptAgent": {
-                "label": "Prompt an AI Agent",
+                "label": "Prompt an AI agent",
                 "description": "Sends a prompt to a Taskade AI agent and returns its answer.",
                 "moduleType": "action",
                 "connection": "taskade",
@@ -432,8 +432,8 @@
                 }
             },
             "generateAgent": {
-                "label": "Generate an AI Agent",
-                "description": "Creates a Taskade AI agent from a plain-language description.",
+                "label": "Generate an AI agent",
+                "description": "Creates a new Taskade AI agent from a plain-language description.",
                 "moduleType": "action",
                 "actionCrud": "create",
                 "connection": "taskade",
@@ -448,8 +448,8 @@
                 }
             },
             "listTasks": {
-                "label": "List Tasks",
-                "description": "Lists the tasks in a project, in outline order.",
+                "label": "List tasks",
+                "description": "Returns a list of tasks in a project, in outline order.",
                 "moduleType": "search",
                 "connection": "taskade",
                 "altConnection": "taskade-token",
@@ -463,8 +463,8 @@
                 }
             },
             "listProjects": {
-                "label": "List Projects",
-                "description": "Lists the projects in a workspace or folder.",
+                "label": "List projects",
+                "description": "Returns a list of projects in a workspace or folder.",
                 "moduleType": "search",
                 "connection": "taskade",
                 "altConnection": "taskade-token",
@@ -478,8 +478,8 @@
                 }
             },
             "listAgents": {
-                "label": "List AI Agents",
-                "description": "Lists the AI agents in a workspace or folder.",
+                "label": "List AI agents",
+                "description": "Returns a list of AI agents in a workspace or folder.",
                 "moduleType": "search",
                 "connection": "taskade",
                 "altConnection": "taskade-token",
@@ -493,7 +493,7 @@
                 }
             },
             "makeApiCall": {
-                "label": "Make an API Call",
+                "label": "Make an API call",
                 "description": "Performs an arbitrary authorized API call.",
                 "moduleType": "universal",
                 "connection": "taskade",

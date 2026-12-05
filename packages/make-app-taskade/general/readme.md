@@ -13,18 +13,18 @@ The app has two connection types:
 
 The **Watch** modules start a scenario as soon as the event occurs in Taskade:
 
-- Watch Tasks Due
-- Watch New Comments
-- Watch Task Assignments
-- Watch New Projects
-- Watch Project Assignments
-- Watch New Project Members
+- Watch tasks due
+- Watch new comments
+- Watch task assignments
+- Watch new projects
+- Watch project assignments
+- Watch new project members
 
 Webhooks are available on the Taskade Pro plan and higher. You can limit a webhook to some workspaces and folders. A workspace does not include its folders, so add the folder IDs too.
 
 ## Actions and searches
 
-- Tasks: Create a Task, Update a Task, Complete a Task, Move a Task, Assign a Task, Set a Task Date, Set a Task Note, Set a Task Custom Field, Delete a Task, List Tasks
-- Projects: Create a Project, Create a Project from a Template, Copy a Project, Get a Project, List Projects
-- AI agents: Prompt an AI Agent, Generate an AI Agent, List AI Agents
-- Other: Make an API Call, for any operation of the [Taskade Public API](https://www.taskade.com/api/documentation/v2)
+- Tasks: Create a task, Update a task, Complete a task, Move a task, Assign a task, Set a task date, Set a task note, Set a task custom field, Delete a task, List tasks
+- Projects: Create a project, Create a project from a template, Copy a project, Get a project, List projects
+- AI agents: Prompt an AI agent, Generate an AI agent, List AI agents
+- Other: Make an API call, for any operation of the [Taskade Public API](https://www.taskade.com/api/documentation/v2)

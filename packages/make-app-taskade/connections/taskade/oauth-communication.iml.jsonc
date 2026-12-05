@@ -28,6 +28,9 @@
 				"accessToken": "{{body.access_token}}",
 				"refreshToken": "{{body.refresh_token}}",
 				"expires": "{{addSeconds(now, body.expires_in)}}"
+			},
+			"error": {
+				"message": "[{{statusCode}}] {{ifempty(body.error_description, ifempty(body.message, body.error))}}"
 			}
 		},
 		"log": {
@@ -55,6 +58,9 @@
 				"accessToken": "{{body.access_token}}",
 				"refreshToken": "{{ifempty(body.refresh_token, data.refreshToken)}}",
 				"expires": "{{addSeconds(now, body.expires_in)}}"
+			},
+			"error": {
+				"message": "[{{statusCode}}] {{ifempty(body.error_description, ifempty(body.message, body.error))}}"
 			}
 		},
 		"log": {

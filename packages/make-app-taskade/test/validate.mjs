@@ -186,6 +186,10 @@ for (const [id, meta] of Object.entries(components.module)) {
   if (labels.has(meta.label)) fail(`${where}: duplicate label ${meta.label}`);
   labels.add(meta.label);
   if (!/^[A-Z]/.test(meta.label)) fail(`${where}: label must start with a capital letter`);
+  // Make module labels use sentence case. Only acronyms keep capitals after the first word.
+  for (const word of meta.label.split(' ').slice(1)) {
+    if (/^[A-Z][a-z]/.test(word)) fail(`${where}: label must use sentence case, got ${meta.label}`);
+  }
   if (!meta.description?.endsWith('.')) fail(`${where}: description must be a sentence that ends with a period`);
 
   const communication = code[`${where}.communication`];
@@ -208,6 +212,8 @@ for (const [id, meta] of Object.entries(components.module)) {
 
   if (meta.moduleType === 'search') {
     if (!params.has('limit')) fail(`${where}: search modules need a limit parameter`);
+    // An empty limit returns every result, so a search limit is optional (Make best practice).
+    if (mappable.some((param) => param.name === 'limit' && param.required)) fail(`${where}: the search limit must not be required`);
     if (communication?.response?.limit !== '{{parameters.limit}}') fail(`${where}: response.limit must use parameters.limit`);
   }
   // The user enters only a path. A fixed host keeps the token on the Taskade API.

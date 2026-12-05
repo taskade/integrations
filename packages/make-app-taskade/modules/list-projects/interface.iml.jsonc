@@ -8,5 +8,45 @@
 		"name": "name",
 		"type": "text",
 		"label": "Name"
+	},
+	{
+		"name": "icon",
+		"type": "collection",
+		"label": "Icon",
+		"spec": [
+			{
+				"name": "type",
+				"type": "text",
+				"label": "Type"
+			},
+			{
+				"name": "value",
+				"type": "text",
+				"label": "Value"
+			}
+		]
+	},
+	{
+		"name": "completed",
+		"type": "boolean",
+		"label": "Completed"
+	},
+	{
+		"name": "archived",
+		"type": "boolean",
+		"label": "Archived"
+	},
+	{
+		"name": "color",
+		"type": "text",
+		"label": "Workspace color"
+	},
+	{
+		"name": "tags",
+		"type": "array",
+		"label": "Tags",
+		"spec": {
+			"type": "text"
+		}
 	}
 ]

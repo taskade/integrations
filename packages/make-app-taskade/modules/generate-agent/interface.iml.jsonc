@@ -13,5 +13,77 @@
 		"name": "space_id",
 		"type": "text",
 		"label": "Workspace ID"
+	},
+	{
+		"name": "data",
+		"type": "collection",
+		"label": "Agent settings",
+		"spec": [
+			{
+				"name": "description",
+				"type": "text",
+				"label": "Instructions"
+			},
+			{
+				"name": "tone",
+				"type": "text",
+				"label": "Tone"
+			},
+			{
+				"name": "language",
+				"type": "text",
+				"label": "Language"
+			},
+			{
+				"name": "knowledgeEnabled",
+				"type": "boolean",
+				"label": "Knowledge enabled"
+			},
+			{
+				"name": "inputPlaceholder",
+				"type": "text",
+				"label": "Input placeholder"
+			},
+			{
+				"name": "avatar",
+				"type": "collection",
+				"label": "Avatar"
+			},
+			{
+				"name": "commands",
+				"type": "array",
+				"label": "Commands",
+				"spec": {
+					"type": "collection",
+					"spec": [
+						{
+							"name": "id",
+							"type": "text",
+							"label": "Command ID"
+						},
+						{
+							"name": "name",
+							"type": "text",
+							"label": "Name"
+						},
+						{
+							"name": "description",
+							"type": "text",
+							"label": "Description"
+						},
+						{
+							"name": "prompt",
+							"type": "text",
+							"label": "Prompt"
+						},
+						{
+							"name": "mode",
+							"type": "text",
+							"label": "Mode"
+						}
+					]
+				}
+			}
+		]
 	}
 ]
