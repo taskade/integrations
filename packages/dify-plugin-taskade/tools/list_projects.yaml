@@ -1,0 +1,46 @@
+identity:
+  name: list_projects
+  author: taskade
+  label:
+    en_US: List Projects
+    zh_Hans: 列出项目
+description:
+  human:
+    en_US: List the projects in a Taskade workspace or folder.
+    zh_Hans: 列出 Taskade 工作区或文件夹中的项目。
+  llm: List the projects in one Taskade workspace or folder. Returns the id, name and completed flag of each project. Archived projects are left out. Use a project id with List Tasks, Get Project as Markdown or Create Task.
+parameters:
+  - name: space_id
+    type: string
+    required: true
+    label:
+      en_US: Workspace or folder ID
+      zh_Hans: 工作区或文件夹 ID
+    human_description:
+      en_US: The ID of the workspace or folder, from List Workspaces.
+      zh_Hans: 工作区或文件夹的 ID，可通过“列出工作区”获取。
+    llm_description: The workspace or folder ID, from List Workspaces.
+    form: llm
+  - name: status
+    type: select
+    required: false
+    label:
+      en_US: Status
+      zh_Hans: 状态
+    human_description:
+      en_US: Optional. Only open projects, or only completed projects. Leave it empty to list both.
+      zh_Hans: 可选。只列出未完成的项目或已完成的项目。留空则全部列出。
+    llm_description: Optional. open lists only projects that are not marked complete, completed lists only completed ones. Leave it out to list both.
+    form: llm
+    options:
+      - value: open
+        label:
+          en_US: Open
+          zh_Hans: 未完成
+      - value: completed
+        label:
+          en_US: Completed
+          zh_Hans: 已完成
+extra:
+  python:
+    source: tools/list_projects.py

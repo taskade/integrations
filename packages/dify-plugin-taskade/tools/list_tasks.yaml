@@ -1,0 +1,70 @@
+identity:
+  name: list_tasks
+  author: taskade
+  label:
+    en_US: List Tasks
+    zh_Hans: 列出任务
+description:
+  human:
+    en_US: List the tasks in a Taskade project.
+    zh_Hans: 列出 Taskade 项目中的任务。
+  llm: List the tasks in one Taskade project, in project order. Returns the id, text and completed flag of each task, and the parentId of each subtask. Use a task id with Complete Task.
+parameters:
+  - name: project_id
+    type: string
+    required: true
+    label:
+      en_US: Project ID
+      zh_Hans: 项目 ID
+    human_description:
+      en_US: The ID of the project, from List Projects.
+      zh_Hans: 项目的 ID，可通过“列出项目”获取。
+    llm_description: The project ID, from List Projects.
+    form: llm
+  - name: status
+    type: select
+    required: false
+    label:
+      en_US: Status
+      zh_Hans: 状态
+    human_description:
+      en_US: Optional. Only open tasks, or only completed tasks. Leave it empty to list both.
+      zh_Hans: 可选。只列出未完成的任务或已完成的任务。留空则全部列出。
+    llm_description: Optional. open lists only open tasks, completed lists only completed ones. Leave it out to list both.
+    form: llm
+    options:
+      - value: open
+        label:
+          en_US: Open
+          zh_Hans: 未完成
+      - value: completed
+        label:
+          en_US: Completed
+          zh_Hans: 已完成
+  - name: after
+    type: string
+    required: false
+    label:
+      en_US: After task ID
+      zh_Hans: 起始任务 ID
+    human_description:
+      en_US: Optional. Return the tasks that come after this task ID, to read the next page.
+      zh_Hans: 可选。返回此任务 ID 之后的任务，用于读取下一页。
+    llm_description: Optional. To read the next page, pass the id of the last task that you got.
+    form: llm
+  - name: limit
+    type: number
+    required: false
+    default: 100
+    min: 1
+    max: 1000
+    label:
+      en_US: Limit
+      zh_Hans: 数量上限
+    human_description:
+      en_US: The most tasks to return, from 1 to 1000. The default is 100.
+      zh_Hans: 返回的最大任务数，1 到 1000，默认 100。
+    form: form
+extra:
+  python:
+    source: tools/list_tasks.py

@@ -1,0 +1,20 @@
+[project]
+name = "dify-plugin-taskade"
+version = "0.1.0"
+description = "The Taskade tool plugin for Dify"
+requires-python = ">=3.12"
+dependencies = [
+    "dify_plugin==0.11.1",
+    "requests==2.34.2",
+]
+
+[dependency-groups]
+test = ["pytest>=8", "ruff>=0.8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"

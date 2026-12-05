@@ -1,12 +1,13 @@
 # Contributing
 
-Thank you for your help with the Taskade integrations. This repository holds three apps on the public Taskade API:
+Thank you for your help with the Taskade integrations. This repository holds four apps on the public Taskade API:
 
 | App | Folder | Language and package manager |
 |---|---|---|
 | Zapier | [`src/`](src) | TypeScript, Yarn 1 (`yarn.lock`) |
 | n8n | [`packages/n8n-nodes-taskade`](packages/n8n-nodes-taskade) | TypeScript, npm (`package-lock.json`) |
 | Make | [`packages/make-app-taskade`](packages/make-app-taskade) | Make Apps Editor files (`.iml.jsonc`), no dependencies |
+| Dify | [`packages/dify-plugin-taskade`](packages/dify-plugin-taskade) | Python 3.12, `requirements.txt` |
 
 New here? Read [Build a trigger and an action](docs/build-a-trigger-and-an-action.md) first. It walks through one trigger and one action, file by file.
 
@@ -106,6 +107,20 @@ node packages/make-app-taskade/test/validate.mjs
 
 The script compares every request of the app with the live Public API v2 spec. The [package README](packages/make-app-taskade/README.md) explains the layout and each check.
 
+### The Dify plugin
+
+Run these commands in the package folder. They are the same steps as [`.github/workflows/dify-plugin.yml`](.github/workflows/dify-plugin.yml). You need Python 3.12 or later.
+
+```bash
+cd packages/dify-plugin-taskade
+python -m pip install -r requirements.txt pytest ruff
+ruff check .
+ruff format --check .
+python -m pytest -q    # offline: every request is mocked
+```
+
+To build the `.difypkg` file, install the Dify plugin CLI from the [dify-plugin-daemon releases](https://github.com/langgenius/dify-plugin-daemon/releases), then run `dify plugin package ./dify-plugin-taskade` in `packages/`. The `.difyignore` file keeps the tests out of the package. The [package README](packages/dify-plugin-taskade/README.md) lists the tools and the setup in Dify.
+
 ## Rules
 
 - **One integration in each pull request.** A change to the Zapier app and a change to the n8n node go in two pull requests.
@@ -123,7 +138,7 @@ The script compares every request of the app with the live Public API v2 spec. T
 3. Run the commands for the app that you changed (refer to [Set up](#set-up)).
 4. Open a pull request. Say what changed, why, and which commands you ran.
 
-CI runs on every pull request. The `CI` workflow builds, lints and tests the Zapier app and the n8n node. The `Make app` workflow runs when a pull request changes `packages/make-app-taskade/`.
+CI runs on every pull request. The `CI` workflow builds, lints and tests the Zapier app and the n8n node. The `Make app` workflow runs when a pull request changes `packages/make-app-taskade/`. The `Dify plugin` workflow runs when a pull request changes `packages/dify-plugin-taskade/`.
 
 ## How a merged change reaches users
 
@@ -134,6 +149,7 @@ A merge to `master` does not change any live integration. Each platform has its 
 | Zapier | A maintainer bumps `version` in `package.json`, adds the notes to `CHANGELOG.md`, runs `zapier-platform push`, tests the new version in a Zap, then runs `zapier-platform promote` and `zapier-platform migrate`. The steps are in the [README](README.md#release). No workflow deploys to Zapier. | Maintainer, by hand |
 | n8n | A maintainer bumps `version` in `packages/n8n-nodes-taskade/package.json`, merges it, then pushes the tag `n8n-v<version>` from `master`. [`publish-n8n.yml`](.github/workflows/publish-n8n.yml) checks that the tag matches the version and is on `master`, tests, builds, scans, and publishes to npm with provenance. n8n verification of the node is tracked in [#17](https://github.com/taskade/integrations/issues/17). | Maintainer, with a tag |
 | Make | CI checks the app on each pull request and on `master`. A maintainer deploys it to Make and submits it for the Make review with the steps in [`SUBMISSION.md`](packages/make-app-taskade/SUBMISSION.md). It is not submitted yet: refer to [#33](https://github.com/taskade/integrations/issues/33). | Maintainer, by hand |
+| Dify | A maintainer bumps `version` in `packages/dify-plugin-taskade/manifest.yaml`, builds the `.difypkg` file, and opens a pull request that adds only that file to [langgenius/dify-plugins](https://github.com/langgenius/dify-plugins). Dify lists the new version on the Dify Marketplace after the merge. | Maintainer, by hand |
 
 ## Questions and security
 

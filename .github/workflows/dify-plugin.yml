@@ -1,0 +1,39 @@
+name: Dify plugin
+
+on:
+  push:
+    branches: [master]
+    paths: ['packages/dify-plugin-taskade/**', '.github/workflows/dify-plugin.yml']
+  pull_request:
+    paths: ['packages/dify-plugin-taskade/**', '.github/workflows/dify-plugin.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-package:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/dify-plugin-taskade
+    env:
+      DIFY_CLI_VERSION: 0.6.16
+      DIFY_CLI_SHA256: f7778a1a9b3631e8716cd6d9071368d61bbece4bb2b2103bb1d9705ff1723a39
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          # The Dify plugin runtime runs Python 3.12.
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt pytest ruff
+      - run: ruff check .
+      - run: ruff format --check .
+      # Offline tests: every request is mocked.
+      - run: python -m pytest -q
+      - name: Package the plugin with the Dify plugin CLI
+        run: |
+          curl -fsSL -o /tmp/dify "https://github.com/langgenius/dify-plugin-daemon/releases/download/${DIFY_CLI_VERSION}/dify-plugin-linux-amd64"
+          echo "${DIFY_CLI_SHA256}  /tmp/dify" | sha256sum -c -
+          chmod +x /tmp/dify
+          cd .. && /tmp/dify plugin package ./dify-plugin-taskade -o /tmp/taskade.difypkg
+          unzip -l /tmp/taskade.difypkg
