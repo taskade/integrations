@@ -20,13 +20,45 @@ on:
   push:
     tags: ['n8n-v*.*.*']
 
+# Three jobs, so that the unlocked scanner never runs in the job that can get
+# an npm publish token:
+#   scan            contents: read                  scans the source and the files to publish
+#   publish         contents: read, id-token: write runs only if scan passes
+#   scan-published  contents: read                  scans the version on npm after publish
 permissions:
   contents: read
-  id-token: write # npm provenance and trusted publishing (OIDC)
 
 jobs:
-  publish:
+  scan:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: packages/n8n-nodes-taskade
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: packages/n8n-nodes-taskade/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - name: Run the n8n community package scanner on the source and the files to publish
+        # The scanner and its dependencies are not locked. ignore-scripts skips only their
+        # install scripts, and the scanner code still runs. This job has no id-token
+        # permission and no secret, so that code cannot get an npm publish token.
+        env:
+          npm_config_ignore_scripts: 'true'
+        run: npm run scan
+
+  publish:
+    needs: scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm provenance and trusted publishing (OIDC)
     defaults:
       run:
         working-directory: packages/n8n-nodes-taskade
@@ -54,10 +86,6 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run build
-      - name: Run the n8n community package scanner on the source and the tarball
-        run: |
-          npm install --no-save --ignore-scripts --prefix "${RUNNER_TEMP}/n8n-scanner" @n8n/scan-community-package@0.38.0
-          npm run scan -- "${RUNNER_TEMP}/n8n-scanner"
       - name: Publish with provenance
         # In CI, `n8n-node release` runs lint and build, then `npm publish` with provenance.
         run: |
@@ -65,17 +93,27 @@ jobs:
           npm run release
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  scan-published:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - name: Scan the published version (the check n8n runs)
         # A failure here means n8n will reject this version. Fix it and publish a new version.
-        # The scanner and its dependencies are not locked, so their install scripts must not
-        # run in this job, which can mint an npm publish token.
+        # The scanner and its dependencies are not locked. ignore-scripts skips only their
+        # install scripts. This job has no id-token permission and no secret.
         env:
           npm_config_ignore_scripts: 'true'
         run: |
-          npm config delete //registry.npmjs.org/:_authToken || true
-          version=$(node -p "require('./package.json').version")
-          for attempt in 1 2 3 4 5 6; do
-            output=$(npx --yes @n8n/scan-community-package@0.38.0 "n8n-nodes-taskade@${version}" 2>&1) || true
+          # The publish job checked that the tag is n8n-v<package version>.
+          version="${GITHUB_REF_NAME#n8n-v}"
+          for _ in 1 2 3 4 5 6; do
+            output=$(npx --yes @n8n/scan-community-package@1.5.0 "n8n-nodes-taskade@${version}" 2>&1) || true
             echo "${output}"
             if echo "${output}" | grep -q "has passed all security checks"; then exit 0; fi
             sleep 30

@@ -221,5 +221,8 @@ export const taskFields: INodeProperties[] = [
   },
 
   // getMany
-  ...returnAllAndLimit(show(['getMany'])),
+  ...returnAllAndLimit(
+    show(['getMany']),
+    'The node reads at most 100 pages of 100 tasks, so it returns at most 10,000 tasks.',
+  ),
 ];
