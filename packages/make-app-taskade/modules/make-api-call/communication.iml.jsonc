@@ -1,5 +1,5 @@
 {
-	"url": "https://www.taskade.com/api/{{parameters.url}}",
+	"url": "https://www.taskade.com/api/{{if(indexOf(parameters.url, '/') == 0, substring(parameters.url, 1, length(parameters.url)), parameters.url)}}",
 	"method": "{{parameters.method}}",
 	"headers": {
 		"{{...}}": "{{toCollection(parameters.headers, 'key', 'value')}}"

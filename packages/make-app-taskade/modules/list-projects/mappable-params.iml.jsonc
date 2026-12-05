@@ -22,7 +22,6 @@
 		"type": "uinteger",
 		"label": "Limit",
 		"default": 10,
-		"required": true,
 		"help": "The maximum number of results to return in one execution cycle."
 	}
 ]

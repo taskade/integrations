@@ -38,7 +38,8 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
-      - name: Run the n8n community package scanner on the source and the tarball
-        run: |
-          npm install --no-save --prefix "${RUNNER_TEMP}/n8n-scanner" @n8n/scan-community-package@0.38.0
-          npm run scan -- "${RUNNER_TEMP}/n8n-scanner"
+      - name: Run the n8n community package scanner on the source and the files to publish
+        # The scanner and its dependencies are not locked, so their install scripts do not run.
+        env:
+          npm_config_ignore_scripts: 'true'
+        run: npm run scan

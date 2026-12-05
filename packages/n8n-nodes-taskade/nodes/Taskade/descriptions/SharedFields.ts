@@ -127,7 +127,10 @@ export function agentLocator(displayOptions: DisplayOptions): INodeProperties {
   };
 }
 
-export function returnAllAndLimit(displayOptions: DisplayOptions): INodeProperties[] {
+export function returnAllAndLimit(
+  displayOptions: DisplayOptions,
+  returnAllHint?: string,
+): INodeProperties[] {
   return [
     {
       displayName: 'Return All',
@@ -135,6 +138,7 @@ export function returnAllAndLimit(displayOptions: DisplayOptions): INodeProperti
       type: 'boolean',
       default: false,
       description: 'Whether to return all results or only up to a given limit',
+      ...(returnAllHint === undefined ? {} : { hint: returnAllHint }),
       displayOptions,
     },
     {

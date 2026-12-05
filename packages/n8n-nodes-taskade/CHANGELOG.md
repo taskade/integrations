@@ -1,8 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.0.2
 
-- Fix: a list call reads at most 100 pages (10,000 rows). Before, a response that ignored `page` or `after` made Return All and the member and template dropdowns ask for pages forever.
+- Fix: a list call stops when the API sends the same page again (the same last ID for the `after` cursor, or the same rows for `page`). Before, a response that ignored `page` or `after` made Return All and the project, member and template lists ask for pages forever.
+- A list call reads at most 100 pages of 100 rows. Task > Get Many thus returns at most 10,000 tasks, also with Return All. The Return All field and the README state this cap.
+- The release checks run the current n8n community package scanner (`@n8n/scan-community-package` 1.5.0) on the source and on the files that npm publishes.
+- README: screenshots of the node, the trigger and an example workflow. The example and license links work on npmjs.com, and the n8n docs and help center links go to their final URLs. The compatibility line names `n8n-workflow` 2.49 and n8n 3.4.4.
 
 ## 1.0.1
 

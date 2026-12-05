@@ -2,16 +2,16 @@
 
 The official [Taskade](https://www.taskade.com) node for [n8n](https://n8n.io). Create and update tasks, build projects from Markdown or templates, prompt Taskade AI agents, and start workflows from Taskade events. The node runs on the [Taskade Public API v2](https://www.taskade.com/api/documentation/v2).
 
-<!-- Screenshot placeholder: docs/screenshots/node-panel.png (the Taskade node, Task > Create) -->
-<!-- Screenshot placeholder: docs/screenshots/trigger-panel.png (the Taskade Trigger, Task Due) -->
-<!-- Screenshot placeholder: docs/screenshots/example-workflow.png (the comment-to-agent example) -->
+![The comment-to-agent example workflow: Taskade Trigger, then Agent > Prompt, then Task > Create](https://raw.githubusercontent.com/taskade/integrations/master/docs/n8n/example-workflow.png)
+
+<img src="https://raw.githubusercontent.com/taskade/integrations/master/docs/n8n/node-panel.png" alt="The Taskade node with Task > Create selected" width="420"> <img src="https://raw.githubusercontent.com/taskade/integrations/master/docs/n8n/trigger-panel.png" alt="The Taskade Trigger with the Comment Created event" width="420">
 
 [Installation](#installation) · [Credentials](#credentials) · [Operations](#operations) · [Trigger](#trigger) · [Examples](#examples) · [Compatibility](#compatibility) · [Resources](#resources)
 
 ## Installation
 
 - **n8n Cloud and self-hosted, verified node:** open the nodes panel, search for **Taskade**, and install it. (This is available after n8n approves the node.)
-- **Self-hosted, community node:** go to **Settings > Community Nodes > Install**, and enter `n8n-nodes-taskade`. Refer to the [n8n community nodes guide](https://docs.n8n.io/integrations/community-nodes/installation/).
+- **Self-hosted, community node:** go to **Settings > Community Nodes > Install**, and enter `n8n-nodes-taskade`. Refer to the [n8n community nodes guide](https://docs.n8n.io/integrations/community-nodes/installation-and-management).
 
 ## Credentials
 
@@ -33,7 +33,7 @@ Use OAuth2 when each n8n user connects their own Taskade account.
 2. In Taskade, open **Settings > API > OAuth2 Applications**, create an application, and add that redirect URL.
 3. Copy the client ID and client secret into the n8n credential, then click **Connect my account**.
 
-Access tokens expire after one hour. n8n refreshes them for you.
+Access tokens expire after one hour, as the [Taskade authentication docs](https://www.taskade.com/docs/getting-started/authentication) state. n8n refreshes them for you.
 
 ## Operations
 
@@ -53,6 +53,7 @@ Notes:
 - **Task > Set Custom Field** sends the value as a number to a number field, and as text to every other field. A select field takes the option ID, not its label.
 - **Project > Enable Share Link** returns the existing link when the share link is already on.
 - **Task > Update** and **Task > Set Note** take one line of text. The API rejects line breaks there.
+- **Task > Get Many** reads at most 100 pages of 100 tasks, so it returns at most 10,000 tasks, also with **Return All**. If a project has more tasks, the node returns the first 10,000. A list also stops when the API sends the same page again.
 - **Task > Set Date** uses the workflow timezone unless you set **Timezone**. A value with an offset (for example `2026-10-09T15:00:00Z`) is converted to that timezone.
 - The Taskade node is `usableAsTool`. An n8n AI Agent can call it as a tool.
 
@@ -84,8 +85,8 @@ Requirements:
 
 Import these workflows in n8n (**Workflows > Import from File**), then set your IDs and credentials:
 
-- [`examples/comment-to-agent-task.json`](examples/comment-to-agent-task.json): when someone comments on a task, a Taskade AI agent drafts a reply and the workflow adds it as a subtask.
-- [`examples/weekly-project-digest.json`](examples/weekly-project-digest.json): every Monday, collect the open tasks of a project and write them into a new digest project.
+- [`examples/comment-to-agent-task.json`](https://github.com/taskade/integrations/blob/master/packages/n8n-nodes-taskade/examples/comment-to-agent-task.json): when someone comments on a task, a Taskade AI agent drafts a reply and the workflow adds it as a subtask.
+- [`examples/weekly-project-digest.json`](https://github.com/taskade/integrations/blob/master/packages/n8n-nodes-taskade/examples/weekly-project-digest.json): every Monday, collect the open tasks of a project and write them into a new digest project.
 
 More ideas:
 
@@ -95,7 +96,7 @@ More ideas:
 
 ## Compatibility
 
-- n8n nodes API version 1. Built and tested against `n8n-workflow` 2.16.
+- n8n nodes API version 1. Built and tested against `n8n-workflow` 2.49. Both nodes and both credentials load in n8n 3.4.4.
 - No runtime dependencies. The trigger uses the Node.js `crypto` module only.
 
 ## Development
@@ -108,11 +109,10 @@ npm run build    # n8n-node build -> dist/
 npm run dev      # start a local n8n with this node loaded
 ```
 
-Run the n8n community package scanner before a release:
+Run the n8n community package scanner before a release. It lints the source and the files that npm publishes, with the rules that n8n uses for verification:
 
 ```bash
-npm install --no-save --prefix /tmp/n8n-scanner @n8n/scan-community-package@0.38.0
-npm run build && npm run scan -- /tmp/n8n-scanner
+npm run build && npm run scan
 ```
 
 ### Release
@@ -127,9 +127,9 @@ The node publishes from GitHub Actions with npm provenance (`.github/workflows/p
 
 - [Taskade Public API v2 reference](https://www.taskade.com/api/documentation/v2)
 - [Taskade MCP server](https://github.com/taskade/mcp), for AI clients that speak the Model Context Protocol
-- [Taskade help center](https://help.taskade.com)
-- [n8n community nodes documentation](https://docs.n8n.io/integrations/community-nodes/)
+- [Taskade help center](https://help.taskade.com/en/)
+- [n8n community nodes documentation](https://docs.n8n.io/integrations/community-nodes)
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/taskade/integrations/blob/master/packages/n8n-nodes-taskade/LICENSE)

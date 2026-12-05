@@ -13,5 +13,10 @@
 		"name": "description",
 		"type": "text",
 		"label": "Description"
+	},
+	{
+		"name": "tools",
+		"type": "collection",
+		"label": "Tools"
 	}
 ]
