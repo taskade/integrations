@@ -3,9 +3,6 @@
   "nodeVersion": "1.0",
   "codexVersion": "1.0",
   "categories": ["Productivity"],
-  "subcategories": {
-    "Productivity": ["Project Management", "AI Agents"]
-  },
   "alias": ["task", "todo", "project", "workspace", "folder", "agent", "ai", "checklist", "kanban"],
   "resources": {
     "credentialDocumentation": [
