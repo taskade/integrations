@@ -52,7 +52,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export function createTaskadeClient(options: TaskadeClientOptions = {}): TaskadeClient {
-  const baseUrl = (options.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, '');
+  let baseUrl = options.baseUrl ?? DEFAULT_BASE_URL;
+  while (baseUrl.endsWith('/')) baseUrl = baseUrl.slice(0, -1);
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const fetchImpl = options.fetch ?? globalThis.fetch;
   // Read the key on the first call, so that creating the tools does not need it.
