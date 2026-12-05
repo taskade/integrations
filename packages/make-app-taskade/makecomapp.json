@@ -494,7 +494,7 @@
             },
             "makeApiCall": {
                 "label": "Make an API call",
-                "description": "Performs an arbitrary authorized API call.",
+                "description": "Sends a custom API call to Taskade. You can use this to call endpoints that are not covered by existing modules.",
                 "moduleType": "universal",
                 "connection": "taskade",
                 "altConnection": "taskade-token",

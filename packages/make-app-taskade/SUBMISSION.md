@@ -7,7 +7,7 @@ The steps follow the Make developer documentation:
 - [App review prerequisites](https://developers.make.com/custom-apps-documentation/app-review/prerequisites)
 - [Request app review](https://developers.make.com/custom-apps-documentation/app-review/request-app-review)
 - [App visibility](https://developers.make.com/custom-apps-documentation/create-your-first-app/app-visibility)
-- [Deploy changes from a local app](https://developers.make.com/custom-apps-documentation/make-apps-editor/apps-sdk/local-development-for-apps/deploy-changes-from-local-app-to-make-app)
+- [Deploy changes from a local app](https://developers.make.com/custom-apps-documentation/get-started/choose-how-to-build-your-custom-app/apps-sdk/local-development-for-apps/deploy-changes-from-local-app-to-make-app)
 - [API key](https://help.make.com/api-key) (Make Help Center)
 
 ## 0. Before you start
@@ -111,17 +111,27 @@ Generate an AI agent and Prompt an AI agent use Taskade AI credits.
 
 ### 5.3 Scenario B: searches
 
-Use the **Taskade (personal access token)** connection here, so that the logs show both connections. First, create one test project with more than 100 tasks (for example, Create a project with 120 lines `- Task 1` to `- Task 120`).
+Use the **Taskade (personal access token)** connection here, so that the logs show both connections. List tasks reads 1000 tasks in each request, so the paging test needs a project with more than 1000 tasks. Create it once:
+
+1. Run this command to print the Markdown of a project with 1050 tasks:
+
+   ```bash
+   node -e "console.log(['# Paging test', ...Array.from({ length: 1050 }, (_, i) => '- Task ' + (i + 1))].join('\\n'))"
+   ```
+
+2. In a separate scenario, run **Create a project** once with that text in **Content** and the test workspace.
+
+Then build scenario B:
 
 | # | Module | Fields |
 |---|---|---|
-| 1 | Get a project | Project: the project with more than 100 tasks |
+| 1 | Get a project | Project: the paging test project |
 | 2 | Router | Three routes |
-| 3 | List tasks (route 1) | Project: the same project. Limit: `150` |
+| 3 | List tasks (route 1) | Project: the same project. Limit: `1100` |
 | 4 | List projects (route 2) | Workspace: the test workspace. Limit: `10` |
 | 5 | List AI agents (route 3) | Workspace: the test workspace. Limit: `10` |
 
-Click **Run once**. Look for: List tasks returns all 120 tasks as bundles, and its log shows two requests to `/v2/listTasks` (the second one has `after`). Each search sits at the end of its route.
+Click **Run once**. Look for: List tasks returns all 1050 tasks as bundles, and its log shows two requests to `/v2/listTasks` (the second one has `after`). Each search sits at the end of its route.
 
 ### 5.4 Scenario C: one scenario for each Watch module
 
@@ -155,12 +165,12 @@ For each one:
 
 ### 5.6 Scenario D: an API error
 
-1. Add **Get a project**. Switch the Project field to map mode and enter `doesNotExist0000`.
+1. Add **Get a project**. The Project field opens in map mode. Enter `doesNotExist0000`.
 2. Click **Run once**. Look for: the module fails with an error that starts with `[404]`.
 
 ### 5.7 Before the review
 
-- Run scenarios A, B, and D again right before you request the review, and after every fix. Make keeps logs for a limited time only.
+- Run every scenario again right before you request the review, and after every fix: A, B, and D with **Run once**, and C and C2 by making each event happen again in Taskade. Make keeps logs for a limited time only.
 - Delete test connections that you do not use in a scenario (for example the connection with the wrong token).
 - Copy the URL of each scenario from the browser address bar. The review form needs them.
 
@@ -175,13 +185,13 @@ For each one:
 | Base and connections sanitize secrets | Done: `log.sanitize` on the base, on every token request, and on webhook attach (`response.body.secret`). |
 | Base and connections handle errors | Done: the base maps 400, 401, 402, 403, 404, 429, and a default message. The token connection maps 401. Both connections have a default message. The OAuth2 token and refresh requests show the OAuth error of Taskade. |
 | The connection calls an API endpoint and rejects bad credentials | Done: `GET /oauth2/ping` returns the handle, or 401. |
-| Correct module labels and descriptions | Done: sentence case labels (Watch new projects, Create a task, Get a project, List tasks, Make an API call). Descriptions use the Make formats (Triggers when, Creates a new, Returns information about, Returns a list of). |
+| Correct module labels and descriptions | Done: sentence case labels (Watch new projects, Create a task, Get a project, List tasks, Make an API call). Descriptions use the Make formats (Triggers when, Creates a new, Returns information about, Returns a list of, Sends a custom API call to Taskade). |
 | Modules in groups, in order | Done: Triggers first, then Tasks, Projects, and AI agents in read, create, update, delete order, then Other. |
 | Get, update, and delete modules map the item ID | Done: the item select of these modules has `"mode": "edit"`. |
 | One universal module with a relative URL | Done: Make an API call takes a path that starts with `/`, for example `/v2/listSpaces`. The host `https://www.taskade.com/api` is fixed, so the token cannot go to another host. |
 | Interfaces match the output | Done: each interface lists the fields of the API response, and `test/validate.mjs` checks that every sample key is in the interface. |
 | Dates are formatted in parameters and typed in interfaces | Done: Set a task date uses `formatDate()`. Due dates in Watch tasks due are `date` fields. |
-| Searches, triggers, and RPCs have a limit and use pagination | Done for searches and RPCs: an optional `limit` parameter (default 10) or `response.limit`, cursor paging for tasks, page paging for projects, members, and templates. Instant triggers produce one bundle per webhook call, so they have no limit. |
+| Searches, triggers, and RPCs have a limit and use pagination | Done for searches and RPCs: an optional `limit` parameter (default 10) or `response.limit`, cursor paging for tasks (1000 tasks for each request, the API maximum), page paging for projects, members, and templates. Instant triggers produce one bundle per webhook call, so they have no limit. |
 | Each module is in a test scenario | Section 5: A has 16 modules, B has 3, C has 6. |
 | No test modules or test connections left | Section 5.7. Make cannot delete a component of a published app. |
 

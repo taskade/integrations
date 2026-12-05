@@ -180,16 +180,25 @@ for (const [id] of Object.entries(components.connection)) {
   if (!check?.response?.error && !base) fail(`connection.${id}: needs error handling`);
 }
 
+// Make labels use sentence case: after the first word, only these proper nouns and acronyms keep capitals.
+const CAPITALIZED_WORDS = new Set(['AI', 'API', 'Taskade']);
+function checkSentenceCase(label, where) {
+  for (const word of label.split(' ').slice(1)) {
+    const bare = word.replace(/[^A-Za-z]/g, '');
+    if (/[A-Z]/.test(bare) && !CAPITALIZED_WORDS.has(bare)) fail(`${where}: label must use sentence case, got ${label}`);
+  }
+}
+for (const [id, meta] of Object.entries(components.webhook)) {
+  checkSentenceCase(meta.label, `webhook.${id}`);
+}
+
 const labels = new Set();
 for (const [id, meta] of Object.entries(components.module)) {
   const where = `module.${id}`;
   if (labels.has(meta.label)) fail(`${where}: duplicate label ${meta.label}`);
   labels.add(meta.label);
   if (!/^[A-Z]/.test(meta.label)) fail(`${where}: label must start with a capital letter`);
-  // Make module labels use sentence case. Only acronyms keep capitals after the first word.
-  for (const word of meta.label.split(' ').slice(1)) {
-    if (/^[A-Z][a-z]/.test(word)) fail(`${where}: label must use sentence case, got ${meta.label}`);
-  }
+  checkSentenceCase(meta.label, where);
   if (!meta.description?.endsWith('.')) fail(`${where}: description must be a sentence that ends with a period`);
 
   const communication = code[`${where}.communication`];

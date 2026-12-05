@@ -52,7 +52,7 @@ The script checks:
 - Each module is in exactly one group.
 - The base and the connections sanitize secrets and handle errors.
 - Search modules and RPCs have a limit. The limit of a search module is optional. The universal module fixes the Taskade host.
-- Module labels use sentence case.
+- Module and webhook labels use sentence case. After the first word, only AI, API, and Taskade keep capitals.
 - Date parameters go through `formatDate()`.
 - Every `parameters.x` in a communication exists, and every sample key is in the interface.
 - Every `{{ }}` expression is balanced.
@@ -67,4 +67,4 @@ CI runs it in the `Make app` workflow (`.github/workflows/make-app.yml`).
 3. Check the origin in `makecomapp.json`. It pairs the app `taskade-b3pzod` on `https://us1.make.com/api`. For an app in another zone or organization, add an origin with that zone URL and app ID.
 4. Right-click `makecomapp.json` and select **Deploy to Make**.
 
-After Make approves the app, deploy changes to the development version first, test them, and then promote them. Refer to [Manage testing and production app versions](https://developers.make.com/custom-apps-documentation/get-started/make-apps-editor/apps-sdk/manage-testing-and-production-app-versions).
+After Make approves the app, deploy changes to the development version first, test them, and then promote them. Refer to [Manage testing and production app versions](https://developers.make.com/custom-apps-documentation/get-started/choose-how-to-build-your-custom-app/apps-sdk/manage-testing-and-production-app-versions).

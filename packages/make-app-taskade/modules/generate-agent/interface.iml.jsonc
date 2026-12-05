@@ -47,7 +47,26 @@
 			{
 				"name": "avatar",
 				"type": "collection",
-				"label": "Avatar"
+				"label": "Avatar",
+				"spec": [
+					{
+						"name": "type",
+						"type": "text",
+						"label": "Type"
+					},
+					{
+						"name": "data",
+						"type": "collection",
+						"label": "Data",
+						"spec": [
+							{
+								"name": "value",
+								"type": "text",
+								"label": "Emoji"
+							}
+						]
+					}
+				]
 			},
 			{
 				"name": "commands",
