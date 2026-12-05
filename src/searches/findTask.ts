@@ -23,8 +23,8 @@ const perform = async (z: ZObject, bundle: Bundle) => {
     const data: ApiResponse = parseOk(z, response.json);
     const items = data.items ?? [];
 
-    // If the API does not find `after` (someone deleted that task), it answers
-    // the first page again. Then the rest of the list is unknown.
+    // A page that starts with a task that this search already read means that
+    // the list changed during the search. Then the rest of the list is unknown.
     if (items.length > 0 && seen.has(String(items[0].id))) {
       throw new z.errors.Error(
         'The task list changed while Find Task read it. Run the step again.',

@@ -1,8 +1,8 @@
 ## 1.4.0
 
-- New trigger (polling, no Taskade Pro plan needed): New AI Agent. It reads the newest 100 AI agents of a folder, with one request for each poll.
+- New trigger (polling, no Taskade Pro plan needed): New AI Agent. It reads one page of 100 AI agents of a folder, with one request for each poll.
 - New action: Upload File. It uploads a file of up to 25 MB to a workspace or folder. Its Media ID output goes to Add Knowledge to AI Agent. A `text/plain` or `application/json` file goes up as `application/octet-stream`, with its own file name.
-- Fix: the task and block dropdowns read the next page when you click "Load more". Before, they showed only the first 100 rows. A dropdown never shows the rows of another dropdown. It does not show a page again, except when someone deletes both the first row of the list and the last row shown between two clicks. If another dropdown of the same Zap loads the same list in between, "Load more" can show no more rows: open the dropdown again to start at the first page ([#50](https://github.com/taskade/integrations/issues/50)).
+- Fix: the task and block dropdowns read the next page when you click "Load more". Before, they showed only the first 100 rows. A dropdown never shows the rows of another dropdown. If another dropdown of the same Zap loads the same list in between, "Load more" can show no more rows: open the dropdown again to start at the first page ([#50](https://github.com/taskade/integrations/issues/50)).
 - Fix: Find Task reads past the first 100 tasks. It reads 1,000 tasks for each request, stops at the first page with a match, and reads at most 20,000 tasks. If it finds no match in 20,000 tasks, the step fails with a message that says so ([#50](https://github.com/taskade/integrations/issues/50)).
 - Update: each description names the Taskade entity that it acts on. Assign Task states that the current assignees stay on the task. Delete Task states that it also deletes the subtasks.
 - No key, input field, output field or sample of an existing trigger, action or search changes.

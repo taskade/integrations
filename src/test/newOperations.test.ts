@@ -41,7 +41,7 @@ const agentRows = (total: number) =>
   }));
 
 describe('trigger: new_agent', () => {
-  it('reads one page of 100 agents, because the list is newest first', async () => {
+  it('reads one page of 100 agents with one request', async () => {
     const { z, calls } = fakeZ(() => ({ status: 200, json: { ok: true, items: agentRows(100) } }));
     const result = await NewAgent.operation.perform(z, fakeBundle({ space_id: 'folder-1' }));
     expect(result).toHaveLength(100);

@@ -4,11 +4,11 @@ import { ApiResponse, PAGE_SIZE, parseOk, request } from '../client';
 import { spaceField } from '../fields';
 
 /**
- * A polling trigger on the AI agents of one folder. The API lists them newest
- * first, so one page of the newest 100 agents holds every agent added since
- * the last poll, unless more than 100 were added in that time. Zapier keeps
- * the `id` of each agent that it has seen, and starts the Zap once for each
- * new `id`.
+ * A polling trigger on the AI agents of one folder. Each poll reads one page
+ * of 100 agents, so it costs one request. If the folder has more than 100
+ * agents, only the agents of that page can start the Zap. Zapier keeps the
+ * `id` of each agent that it has seen, and starts the Zap once for each new
+ * `id`.
  */
 const perform = async (z: ZObject, bundle: Bundle) => {
   const response = await request(z, bundle, {

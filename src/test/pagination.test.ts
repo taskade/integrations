@@ -156,8 +156,9 @@ describe('dropdowns on other page-numbered lists', () => {
 });
 
 // A stand-in for the task and block lists of the Taskade API. They page with
-// a cursor: `after` is the ID of the last row of the page before. As in the
-// API, an `after` ID that is not in the list starts again at the first row.
+// a cursor: `after` is the ID of the last row of the page before. When an
+// `after` ID is not in the list, this fake starts again at the first row, the
+// worst case for the app.
 // The task list also answers `hasMore` and `nextCursor`, as the live v1
 // response does. The block list has no such fields. The fake `z` keeps the
 // one cursor that Zapier stores for each Zap.
@@ -301,7 +302,7 @@ describe('dropdowns on cursor lists (#50)', () => {
     const { z, store, remove } = cursorZ(250);
     await GetAllTasks.operation.perform(z, bundleFor({ project_id: 'project-1' }, 0));
     remove('tasks', 'task-100');
-    // The API does not find `after`, so it answers the first page again.
+    // This fake does not find `after`, so it answers the first page again.
     expect(await GetAllTasks.operation.perform(z, bundleFor({ project_id: 'project-1' }, 1))).toEqual([]);
     expect(store.cursor).toBe('');
   });

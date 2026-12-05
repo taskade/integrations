@@ -96,9 +96,9 @@ interface CursorPosition {
 
 /**
  * Reads the position of a dropdown on a cursor list (tasks or blocks) when
- * the user clicks "Load more". Zapier keeps ONE cursor for each Zap, and a
- * Zap can have more than one dropdown on the same list (Move Task has two task
- * fields). Each dropdown stores `<list>:<projectId>:<page>:<firstId>:<lastId>`,
+ * the user clicks "Load more". A Zap can have more than one dropdown on the
+ * same list (Move Task has two task fields), and these dropdowns can share
+ * one cursor. Each dropdown stores `<list>:<projectId>:<page>:<firstId>:<lastId>`,
  * with each part URL-encoded, so an ID with a colon keeps its place. The cursor
  * is used only when it holds the same list and project, and the page just
  * before the page that Zapier asks for. Any other cursor belongs to another
@@ -135,11 +135,10 @@ export const readDropdownCursor = async (
 };
 
 /**
- * Stores the cursor for the next "Load more" and returns the rows to show. If
- * the API does not find the `after` row (for example, because someone deleted
- * it), it answers the first page again. A page whose first row is a row of the
- * cursor is such a repeat: it shows no rows. After the last page, the cursor
- * is cleared.
+ * Stores the cursor for the next "Load more" and returns the rows to show. A
+ * page whose first row is a row of the cursor holds rows that the user has
+ * already seen (for example, after a task was deleted): it shows no rows.
+ * After the last page, the cursor is cleared.
  */
 export const nextDropdownPage = async <T extends { id: string }>(
   z: ZObject,

@@ -30,9 +30,9 @@ export const fileNameOf = (url: string, contentDisposition: string | null) => {
 const TOO_LARGE = 'The file is larger than 25 MB, the upload limit of Taskade.';
 
 /**
- * The upload endpoint answers 400 today for a `text/plain` or an
- * `application/json` body. Send these two types as `application/octet-stream`
- * until the endpoint accepts them. The file name keeps its extension.
+ * Send `text/plain` and `application/json` files as `application/octet-stream`,
+ * the type that the upload example of the API docs uses. The file name keeps
+ * its extension.
  */
 const OCTET_STREAM_TYPES = new Set(['text/plain', 'application/json']);
 

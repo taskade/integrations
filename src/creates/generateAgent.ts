@@ -20,7 +20,7 @@ export default {
   noun: 'Agent',
   display: {
     label: 'Generate AI Agent',
-    description: 'Generates a Taskade AI agent in a folder from a plain-language description. Each run uses AI credits from your Taskade plan.',
+    description: 'Generates a Taskade AI agent in a folder from a plain-language description.',
     hidden: false,
   },
   operation: {

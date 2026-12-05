@@ -104,7 +104,7 @@ Task Due and the five triggers on the public webhook-subscription API are instan
 | Trigger | New Project | `new_project` | Public webhook-subscription API |
 | Trigger | Project Assigned | `project_assigned` | Public webhook-subscription API |
 | Trigger | Member Joined Project | `project_joined` | Public webhook-subscription API |
-| Trigger | New AI Agent | `new_agent` | Polling. Reads the newest 100 AI agents of one folder, one request for each poll |
+| Trigger | New AI Agent | `new_agent` | Polling. Reads one page of 100 AI agents of one folder, one request for each poll. In a folder with more than 100 agents, only the agents of that page can start the Zap |
 | Action | Create Task | `create_task` | Splits content over 2000 characters into sibling tasks |
 | Action | Complete Task | `complete_task` | Can also reopen a task |
 | Action | Update Task | `update_task` | |
