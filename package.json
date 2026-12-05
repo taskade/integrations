@@ -1,7 +1,7 @@
 {
   "name": "taskade",
   "version": "1.4.0",
-  "description": "Taskade is a collaboration platform for remote teams to organize and manage projects.",
+  "description": "Taskade is an AI-native workspace where Taskade Genesis turns one prompt into a live, hosted app with AI agents and automations.",
   "main": "index.js",
   "scripts": {
     "test": "npm run build && jest --testTimeout 10000 --rootDir ./lib/test",
