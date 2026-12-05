@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { z } from 'zod';
 
 import { createTaskadeTools } from '../src/index.js';
 import { API_KEY, mockFetch } from './helpers.js';
@@ -33,7 +32,8 @@ describe('createTaskadeTools', () => {
       expect(tool.inputSchema).toBeDefined();
       expect(tool.outputSchema).toBeDefined();
       // The model knows each tool by its record key, so the text names tools by key, not by id.
-      const text = tool.description + JSON.stringify(z.toJSONSchema(tool.inputSchema as z.ZodType));
+      const inputJsonSchema = tool.inputSchema?.['~standard'].jsonSchema.input({ target: 'draft-07' });
+      const text = tool.description + JSON.stringify(inputJsonSchema);
       expect(text).not.toMatch(/taskade-/);
     }
   });
