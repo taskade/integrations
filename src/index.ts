@@ -25,6 +25,7 @@ import SetTaskNote from './creates/setTaskNote';
 import TriggerAutomation from './creates/triggerAutomation';
 import UpdateAgent from './creates/updateAgent';
 import UpdateTask from './creates/updateTask';
+import UploadFile from './creates/uploadFile';
 import FindAgent from './searches/findAgent';
 import FindProject from './searches/findProject';
 import FindTask from './searches/findTask';
@@ -37,6 +38,7 @@ import GetAllProjects from './triggers/getAllProjects';
 import GetAllProjectTemplates from './triggers/getAllProjectTemplates';
 import GetAllSpaces from './triggers/getAllSpaces';
 import GetAllTasks from './triggers/getAllTasks';
+import NewAgent from './triggers/newAgent';
 import {
   NewComment,
   NewProject,
@@ -70,6 +72,8 @@ export default {
     [NewProject.key]: NewProject,
     [ProjectAssigned.key]: ProjectAssigned,
     [ProjectJoined.key]: ProjectJoined,
+    // polling triggers
+    [NewAgent.key]: NewAgent,
   },
 
   creates: {
@@ -96,6 +100,8 @@ export default {
     [UpdateAgent.key]: UpdateAgent,
     [AddAgentKnowledge.key]: AddAgentKnowledge,
     [PublishAgent.key]: PublishAgent,
+    // files
+    [UploadFile.key]: UploadFile,
     // automations + escape hatch
     [TriggerAutomation.key]: TriggerAutomation,
     [CustomApiCall.key]: CustomApiCall,

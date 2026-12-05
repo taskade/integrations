@@ -20,7 +20,7 @@ export default {
   noun: 'Agent',
   display: {
     label: 'Generate AI Agent',
-    description: 'Generates a new AI agent from a plain-language description.',
+    description: 'Generates a Taskade AI agent in a folder from a plain-language description.',
     hidden: false,
   },
   operation: {

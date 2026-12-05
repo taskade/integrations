@@ -24,7 +24,7 @@ export default {
   noun: 'Task',
   display: {
     label: 'Complete Task',
-    description: 'Marks a task as complete, or reopens it.',
+    description: 'Marks a task in a Taskade project as complete, or reopens it.',
     hidden: false,
   },
   operation: {

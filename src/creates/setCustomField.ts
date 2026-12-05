@@ -25,7 +25,7 @@ export default {
   noun: 'Custom Field',
   display: {
     label: 'Set Task Custom Field',
-    description: 'Sets a custom field value on a task (table/board projects).',
+    description: 'Sets the value of a custom field on a task in a Taskade project.',
     hidden: false,
   },
   operation: {

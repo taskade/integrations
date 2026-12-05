@@ -34,7 +34,7 @@ export default {
   noun: 'Agent',
   display: {
     label: 'Create AI Agent',
-    description: 'Creates a new AI agent from a persona template in a folder.',
+    description: 'Creates a Taskade AI agent in a folder from a persona template.',
     hidden: false,
   },
   operation: {

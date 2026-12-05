@@ -23,7 +23,7 @@ export default {
   noun: 'Project',
   display: {
     label: 'Complete Project',
-    description: 'Marks a project as completed (archived), or restores it.',
+    description: 'Marks a Taskade project as completed (archived), or restores it.',
     hidden: false,
   },
   operation: {

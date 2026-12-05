@@ -29,7 +29,7 @@ export default {
   display: {
     label: 'Get Project Content',
     description:
-      'Gets the full text of a project as Markdown, for use in later steps such as an email or an AI prompt.',
+      'Gets the full text of a Taskade project as Markdown, for use in a later step such as an email or an AI prompt.',
     hidden: false,
   },
   operation: {

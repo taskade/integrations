@@ -23,7 +23,7 @@ export default {
   noun: 'Task Note',
   display: {
     label: 'Set Task Note',
-    description: 'Sets the note of an existing task (single-line).',
+    description: 'Sets the note of a task in a Taskade project, as one line of text.',
     hidden: false,
   },
   operation: {

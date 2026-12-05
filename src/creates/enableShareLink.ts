@@ -22,7 +22,7 @@ export default {
   noun: 'Share Link',
   display: {
     label: 'Get Project Share Link',
-    description: 'Enables sharing on a project and returns its shareable URL.',
+    description: 'Turns on the share link of a Taskade project and returns its URLs.',
     hidden: false,
   },
   operation: {

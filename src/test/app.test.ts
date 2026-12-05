@@ -70,6 +70,7 @@ describe('Taskade app definition', () => {
         'update_agent',
         'add_agent_knowledge',
         'publish_agent',
+        'upload_file',
         'trigger_automation',
         'custom_api_call',
       ]),
@@ -86,6 +87,10 @@ describe('Taskade app definition', () => {
         'project_joined',
       ]),
     );
+  });
+
+  it('registers the polling trigger', () => {
+    expect(Object.keys(App.triggers)).toEqual(expect.arrayContaining(['new_agent']));
   });
 
   it('registers the expected searches', () => {

@@ -47,7 +47,7 @@ export default {
   noun: 'Due Date',
   display: {
     label: 'Set Task Due Date',
-    description: 'Sets (or clears) the due date of an existing task.',
+    description: 'Sets or clears the due date of a task in a Taskade project.',
     hidden: false,
   },
   operation: {

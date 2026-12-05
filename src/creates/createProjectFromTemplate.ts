@@ -23,7 +23,7 @@ export default {
   noun: 'Project',
   display: {
     label: 'Create Project From Template',
-    description: 'Creates a new project from an existing template in a folder.',
+    description: 'Creates a Taskade project in a folder from one of its project templates.',
     hidden: false,
   },
   operation: {

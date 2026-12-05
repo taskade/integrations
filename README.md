@@ -10,7 +10,7 @@ This repository is the open source code of the official Taskade app on Zapier an
 
 | App | Start a workflow when | Then do this in Taskade |
 |---|---|---|
-| Zapier | A task is due, a comment is added, a task or a project is assigned, a project is created, or someone joins a project | Create, update, complete, move, assign or delete a task, or set its due date, note or custom field. Create, copy or complete a project, or get its share link. Run, create, generate or update an AI agent, add knowledge to it, or turn on public access. Start a Taskade automation. Find a task, a project or an AI agent. |
+| Zapier | A task is due, a comment is added, a task or a project is assigned, a project is created, someone joins a project, or an AI agent is added to a folder | Create, update, complete, move, assign or delete a task, or set its due date, note or custom field. Create, copy or complete a project, or get its share link. Run, create, generate or update an AI agent, add knowledge to it, or turn on public access. Upload a file. Start a Taskade automation. Find a task, a project or an AI agent. |
 | n8n | The same events, with the Taskade Trigger node | Create, update, complete, reopen, move, assign or delete a task, or set its date, note or custom field. Create, copy, complete or restore a project, or turn on its share link. Prompt or generate an AI agent, or add a project to its knowledge. Read workspaces, folders, projects, tasks and AI agents. An n8n AI Agent can call the Taskade node as a tool. |
 | Make | The same events | Create, update, complete, move, assign or delete a task, or set its date, note or custom field. Create, copy or get a project. Prompt or generate an AI agent. List tasks, projects and AI agents. |
 
@@ -20,7 +20,7 @@ Triggers on the public webhook API need a Taskade Pro plan or higher. Actions th
 
 | Platform | Where to get it | Status |
 |---|---|---|
-| Zapier | [Taskade on Zapier](https://zapier.com/apps/taskade/integrations) | Live. The public version (1.3.1) has every Zapier trigger, action and search in the table below. A maintainer deploys each version by hand, so the live app can lag this source. Source in [`src/`](src). |
+| Zapier | [Taskade on Zapier](https://zapier.com/apps/taskade/integrations) | Live. The public version is 1.3.1. Version 1.4.0 adds New AI Agent and Upload File, and these reach Zapier users when a maintainer releases 1.4.0. A maintainer deploys each version by hand, so the live app can lag this source. Source in [`src/`](src). |
 | n8n | [`n8n-nodes-taskade` on npm](https://www.npmjs.com/package/n8n-nodes-taskade) | On npm, published from GitHub Actions with npm provenance. Self-hosted n8n installs it as a community node. Not verified by n8n yet: see [#17](https://github.com/taskade/integrations/issues/17). Source in [`packages/n8n-nodes-taskade`](packages/n8n-nodes-taskade). |
 | Make | Not listed on Make yet | Source in [`packages/make-app-taskade`](packages/make-app-taskade), checked in CI. Not submitted yet: see [`SUBMISSION.md`](packages/make-app-taskade/SUBMISSION.md) and [#33](https://github.com/taskade/integrations/issues/33). |
 
@@ -87,7 +87,7 @@ Every name below comes from the code in this repository. The [Zapier app referen
 
 | Platform | Triggers | Actions | Searches |
 |---|---|---|---|
-| Zapier | Task Due, New Comment, Task Assigned, New Project, Project Assigned, Member Joined Project | Create Task, Complete Task, Update Task, Delete Task, Move Task, Set Task Due Date, Assign Task, Set Task Note, Set Task Custom Field, Create Project, Create Project From Template, Complete Project, Copy Project, Get Project Share Link, Run AI Agent, Create AI Agent, Generate AI Agent, Update AI Agent, Add Knowledge to AI Agent, Enable Public Agent Access, Run Automation, Custom API Call | Find Task, Find Project, Find AI Agent, Get Project Content |
+| Zapier | Task Due, New Comment, Task Assigned, New Project, Project Assigned, Member Joined Project, New AI Agent | Create Task, Complete Task, Update Task, Delete Task, Move Task, Set Task Due Date, Assign Task, Set Task Note, Set Task Custom Field, Create Project, Create Project From Template, Complete Project, Copy Project, Get Project Share Link, Run AI Agent, Create AI Agent, Generate AI Agent, Update AI Agent, Add Knowledge to AI Agent, Enable Public Agent Access, Upload File, Run Automation, Custom API Call | Find Task, Find Project, Find AI Agent, Get Project Content |
 | n8n | Taskade Trigger: Task Due, Comment Created, Task Assigned, Project Created, Project Assigned, Member Joined Project | Task: Create, Update, Complete, Reopen, Delete, Move, Assign, Set Note, Set Date, Set Custom Field. Project: Create, Create From Template, Copy, Complete, Restore, Enable Share Link. Agent: Prompt, Generate, Add Project Knowledge | Task: Get Many. Project: Get, Get Many. Agent: Get, Get Many. Workspace: Get Many. Folder: Get Many |
 | Make | Watch tasks due, Watch new comments, Watch task assignments, Watch new projects, Watch project assignments, Watch new project members | Create a task, Update a task, Complete a task, Delete a task, Move a task, Assign a task, Set a task date, Set a task note, Set a task custom field, Create a project, Create a project from a template, Copy a project, Get a project, Prompt an AI agent, Generate an AI agent, Make an API call | List tasks, List projects, List AI agents |
 
@@ -135,7 +135,7 @@ A new instant trigger needs a new public webhook event first. [#10](https://gith
 
 ## Zapier app reference
 
-All triggers are instant (webhooks). The triggers on the public webhook-subscription API need a Taskade Pro plan or higher. Actions and searches do not need Pro. Run AI Agent and Generate AI Agent use AI credits, and Run Automation needs an automation with a webhook trigger, which also needs Pro.
+Task Due and the five triggers on the public webhook-subscription API are instant. The triggers on the public webhook-subscription API need a Taskade Pro plan or higher. New AI Agent is a polling trigger: Zapier checks for new agents on the schedule of your Zapier plan, and it does not need Pro. Actions and searches do not need Pro. Run AI Agent and Generate AI Agent use AI credits, and Run Automation needs an automation with a webhook trigger, which also needs Pro.
 
 | Type | Name | Key | Notes |
 |---|---|---|---|
@@ -145,6 +145,7 @@ All triggers are instant (webhooks). The triggers on the public webhook-subscrip
 | Trigger | New Project | `new_project` | Public webhook-subscription API |
 | Trigger | Project Assigned | `project_assigned` | Public webhook-subscription API |
 | Trigger | Member Joined Project | `project_joined` | Public webhook-subscription API |
+| Trigger | New AI Agent | `new_agent` | Polling. Reads one page of 100 AI agents of one folder, one request for each poll. In a folder with more than 100 agents, only the agents of that page can start the Zap |
 | Action | Create Task | `create_task` | Splits content over 2000 characters into sibling tasks |
 | Action | Complete Task | `complete_task` | Can also reopen a task |
 | Action | Update Task | `update_task` | |
@@ -165,9 +166,10 @@ All triggers are instant (webhooks). The triggers on the public webhook-subscrip
 | Action | Update AI Agent | `update_agent` | |
 | Action | Add Knowledge to AI Agent | `add_agent_knowledge` | A project or a media file |
 | Action | Enable Public Agent Access | `publish_agent` | |
+| Action | Upload File | `upload_file` | Uploads a file of up to 25 MB (`POST /api/v2/uploadMedia`). Its Media ID goes to Add Knowledge to AI Agent |
 | Action | Run Automation | `trigger_automation` | Starts a Taskade automation that begins with a webhook trigger |
 | Action | Custom API Call | `custom_api_call` | Sends an authenticated request to any Taskade API endpoint |
-| Search | Find Task | `find_task` | |
+| Search | Find Task | `find_task` | Reads 1,000 tasks for each request and stops at the first page with a match. Fails with a message after 20,000 tasks with no match |
 | Search | Find Project | `find_project` | |
 | Search | Find AI Agent | `find_agent` | |
 | Search | Get Project Content | `get_project_content` | Returns the project as Markdown |

@@ -30,7 +30,7 @@ export default {
   noun: 'Agent',
   display: {
     label: 'Update AI Agent',
-    description: "Renames an AI agent.",
+    description: 'Renames a Taskade AI agent.',
     hidden: false,
   },
   operation: {

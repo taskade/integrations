@@ -85,6 +85,85 @@ export const listAllPages = async (z: ZObject, bundle: Bundle, path: string) => 
   return items;
 };
 
+/** Rows to ask for on each page of the task list. It is the largest `limit` of `GET /projects/{projectId}/tasks`. */
+export const TASK_PAGE_SIZE = 1000;
+
+/** A position in a cursor list: the first row of the list, and the last row that the user has. */
+interface CursorPosition {
+  firstId?: string;
+  after?: string;
+}
+
+/**
+ * Reads the position of a dropdown on a cursor list (tasks or blocks) when
+ * the user clicks "Load more". A Zap can have more than one dropdown on the
+ * same list (Move Task has two task fields), and these dropdowns can share
+ * one cursor. Each dropdown stores `<list>:<projectId>:<page>:<firstId>:<lastId>`,
+ * with each part URL-encoded, so an ID with a colon keeps its place. The cursor
+ * is used only when it holds the same list and project, and the page just
+ * before the page that Zapier asks for. Any other cursor belongs to another
+ * dropdown. Returns null when there is nothing more to show: Zapier then stops.
+ */
+export const readDropdownCursor = async (
+  z: ZObject,
+  bundle: Bundle,
+  list: 'tasks' | 'blocks',
+  projectId: string,
+): Promise<CursorPosition | null> => {
+  const page = Number(bundle.meta?.page ?? 0);
+  if (page === 0) {
+    return {};
+  }
+  if (!Number.isInteger(page) || page < 0 || page >= MAX_PAGES) {
+    return null;
+  }
+  const parts = (await z.cursor.get() ?? '').split(':').map((part) => {
+    try {
+      return decodeURIComponent(part);
+    } catch {
+      return '';
+    }
+  });
+  if (parts.length !== 5) {
+    return null;
+  }
+  const [storedList, storedProjectId, storedPage, firstId, after] = parts;
+  if (storedList !== list || storedProjectId !== projectId || storedPage !== String(page - 1)) {
+    return null;
+  }
+  return firstId && after ? { firstId, after } : null;
+};
+
+/**
+ * Stores the cursor for the next "Load more" and returns the rows to show. A
+ * page whose first row is a row of the cursor holds rows that the user has
+ * already seen (for example, after a task was deleted): it shows no rows.
+ * After the last page, the cursor is cleared.
+ */
+export const nextDropdownPage = async <T extends { id: string }>(
+  z: ZObject,
+  bundle: Bundle,
+  list: 'tasks' | 'blocks',
+  projectId: string,
+  position: CursorPosition,
+  items: T[],
+  options: { hasMore: boolean; next?: string },
+): Promise<T[]> => {
+  if (items.length > 0 && (items[0].id === position.firstId || items[0].id === position.after)) {
+    await z.cursor.set('');
+    return [];
+  }
+  const page = Number(bundle.meta?.page ?? 0);
+  const firstId = position.firstId ?? items[0]?.id;
+  const next = options.next ?? items[items.length - 1]?.id;
+  await z.cursor.set(
+    options.hasMore && firstId && next
+      ? [list, projectId, String(page), firstId, next].map(encodeURIComponent).join(':')
+      : '',
+  );
+  return items;
+};
+
 /** Throws the Taskade error message when the API returns `{ ok: false }`, else returns the body. */
 export const parseOk = (z: ZObject, data: ApiResponse): ApiResponse => {
   if (data && data.ok === false) {

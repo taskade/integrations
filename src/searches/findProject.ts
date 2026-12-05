@@ -39,7 +39,7 @@ export default {
   noun: 'Project',
   display: {
     label: 'Find Project',
-    description: "Finds a project by name across a folder or the user's projects.",
+    description: 'Finds a Taskade project by name in a folder or in your projects.',
     hidden: false,
   },
   operation: {
