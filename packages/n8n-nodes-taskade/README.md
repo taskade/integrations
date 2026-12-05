@@ -2,9 +2,9 @@
 
 The official [Taskade](https://www.taskade.com) node for [n8n](https://n8n.io). Create and update tasks, build projects from Markdown or templates, prompt Taskade AI agents, and start workflows from Taskade events. The node runs on the [Taskade Public API v2](https://www.taskade.com/api/documentation/v2).
 
-<!-- Screenshot placeholder: docs/screenshots/node-panel.png (the Taskade node, Task > Create) -->
-<!-- Screenshot placeholder: docs/screenshots/trigger-panel.png (the Taskade Trigger, Task Due) -->
-<!-- Screenshot placeholder: docs/screenshots/example-workflow.png (the comment-to-agent example) -->
+![The comment-to-agent example workflow: Taskade Trigger, then Agent > Prompt, then Task > Create](https://raw.githubusercontent.com/taskade/integrations/master/docs/n8n/example-workflow.png)
+
+<img src="https://raw.githubusercontent.com/taskade/integrations/master/docs/n8n/node-panel.png" alt="The Taskade node with Task > Create selected" width="420"> <img src="https://raw.githubusercontent.com/taskade/integrations/master/docs/n8n/trigger-panel.png" alt="The Taskade Trigger with the Comment Created event" width="420">
 
 [Installation](#installation) · [Credentials](#credentials) · [Operations](#operations) · [Trigger](#trigger) · [Examples](#examples) · [Compatibility](#compatibility) · [Resources](#resources)
 
@@ -84,8 +84,8 @@ Requirements:
 
 Import these workflows in n8n (**Workflows > Import from File**), then set your IDs and credentials:
 
-- [`examples/comment-to-agent-task.json`](examples/comment-to-agent-task.json): when someone comments on a task, a Taskade AI agent drafts a reply and the workflow adds it as a subtask.
-- [`examples/weekly-project-digest.json`](examples/weekly-project-digest.json): every Monday, collect the open tasks of a project and write them into a new digest project.
+- [`examples/comment-to-agent-task.json`](https://github.com/taskade/integrations/blob/master/packages/n8n-nodes-taskade/examples/comment-to-agent-task.json): when someone comments on a task, a Taskade AI agent drafts a reply and the workflow adds it as a subtask.
+- [`examples/weekly-project-digest.json`](https://github.com/taskade/integrations/blob/master/packages/n8n-nodes-taskade/examples/weekly-project-digest.json): every Monday, collect the open tasks of a project and write them into a new digest project.
 
 More ideas:
 
@@ -95,7 +95,7 @@ More ideas:
 
 ## Compatibility
 
-- n8n nodes API version 1. Built and tested against `n8n-workflow` 2.16.
+- n8n nodes API version 1. Built and tested against `n8n-workflow` 2.49. Both nodes and both credentials load in n8n 3.4.4.
 - No runtime dependencies. The trigger uses the Node.js `crypto` module only.
 
 ## Development
@@ -108,11 +108,10 @@ npm run build    # n8n-node build -> dist/
 npm run dev      # start a local n8n with this node loaded
 ```
 
-Run the n8n community package scanner before a release:
+Run the n8n community package scanner before a release. It lints the source and the files that npm publishes, with the rules that n8n uses for verification:
 
 ```bash
-npm install --no-save --prefix /tmp/n8n-scanner @n8n/scan-community-package@0.38.0
-npm run build && npm run scan -- /tmp/n8n-scanner
+npm run build && npm run scan
 ```
 
 ### Release
@@ -132,4 +131,4 @@ The node publishes from GitHub Actions with npm provenance (`.github/workflows/p
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/taskade/integrations/blob/master/packages/n8n-nodes-taskade/LICENSE)

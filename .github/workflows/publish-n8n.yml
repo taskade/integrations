@@ -54,10 +54,12 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run build
-      - name: Run the n8n community package scanner on the source and the tarball
-        run: |
-          npm install --no-save --ignore-scripts --prefix "${RUNNER_TEMP}/n8n-scanner" @n8n/scan-community-package@0.38.0
-          npm run scan -- "${RUNNER_TEMP}/n8n-scanner"
+      - name: Run the n8n community package scanner on the source and the files to publish
+        # The scanner and its dependencies are not locked, so their install scripts must not
+        # run in this job, which can mint an npm publish token.
+        env:
+          npm_config_ignore_scripts: 'true'
+        run: npm run scan
       - name: Publish with provenance
         # In CI, `n8n-node release` runs lint and build, then `npm publish` with provenance.
         run: |
@@ -75,7 +77,7 @@ jobs:
           npm config delete //registry.npmjs.org/:_authToken || true
           version=$(node -p "require('./package.json').version")
           for attempt in 1 2 3 4 5 6; do
-            output=$(npx --yes @n8n/scan-community-package@0.38.0 "n8n-nodes-taskade@${version}" 2>&1) || true
+            output=$(npx --yes @n8n/scan-community-package@1.5.0 "n8n-nodes-taskade@${version}" 2>&1) || true
             echo "${output}"
             if echo "${output}" | grep -q "has passed all security checks"; then exit 0; fi
             sleep 30
