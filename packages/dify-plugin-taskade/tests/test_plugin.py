@@ -236,4 +236,5 @@ def test_api_errors_name_the_operation_and_never_the_token(api):
 
 def test_package_ignore_file_keeps_tests_out():
     ignored = (ROOT / ".difyignore").read_text().split()
-    assert "tests/" in ignored
+    for entry in ("tests/", "__pycache__/", ".pytest_cache/", ".ruff_cache/"):
+        assert entry in ignored

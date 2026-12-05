@@ -37,3 +37,8 @@ jobs:
           chmod +x /tmp/dify
           cd .. && /tmp/dify plugin package ./dify-plugin-taskade -o /tmp/taskade.difypkg
           unzip -l /tmp/taskade.difypkg
+          # The package holds only runtime files: no tests and no caches.
+          if unzip -Z1 /tmp/taskade.difypkg | grep -E '(^|/)(tests|__pycache__|\.pytest_cache|\.ruff_cache)/|pyproject\.toml'; then
+            echo "The package holds files that are not needed at runtime."
+            exit 1
+          fi
