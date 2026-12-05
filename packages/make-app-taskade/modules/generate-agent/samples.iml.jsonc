@@ -1,5 +1,16 @@
 {
 	"id": "8YhDrxGRF4Gr3pUH",
 	"name": "Support Triage",
-	"space_id": "8pVZCzz6ubkbhxkS"
+	"space_id": "8pVZCzz6ubkbhxkS",
+	"data": {
+		"description": "You sort incoming support emails by urgency and suggest a reply.",
+		"tone": "friendly",
+		"commands": [
+			{
+				"id": "triage_email",
+				"name": "Triage Email",
+				"prompt": "Read the email, rate its urgency from 1 to 3, and draft a short reply."
+			}
+		]
+	}
 }

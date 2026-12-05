@@ -180,12 +180,25 @@ for (const [id] of Object.entries(components.connection)) {
   if (!check?.response?.error && !base) fail(`connection.${id}: needs error handling`);
 }
 
+// Make labels use sentence case: after the first word, only these proper nouns and acronyms keep capitals.
+const CAPITALIZED_WORDS = new Set(['AI', 'API', 'Taskade']);
+function checkSentenceCase(label, where) {
+  for (const word of label.split(' ').slice(1)) {
+    const bare = word.replace(/[^A-Za-z]/g, '');
+    if (/[A-Z]/.test(bare) && !CAPITALIZED_WORDS.has(bare)) fail(`${where}: label must use sentence case, got ${label}`);
+  }
+}
+for (const [id, meta] of Object.entries(components.webhook)) {
+  checkSentenceCase(meta.label, `webhook.${id}`);
+}
+
 const labels = new Set();
 for (const [id, meta] of Object.entries(components.module)) {
   const where = `module.${id}`;
   if (labels.has(meta.label)) fail(`${where}: duplicate label ${meta.label}`);
   labels.add(meta.label);
   if (!/^[A-Z]/.test(meta.label)) fail(`${where}: label must start with a capital letter`);
+  checkSentenceCase(meta.label, where);
   if (!meta.description?.endsWith('.')) fail(`${where}: description must be a sentence that ends with a period`);
 
   const communication = code[`${where}.communication`];
@@ -208,6 +221,8 @@ for (const [id, meta] of Object.entries(components.module)) {
 
   if (meta.moduleType === 'search') {
     if (!params.has('limit')) fail(`${where}: search modules need a limit parameter`);
+    // An empty limit returns every result, so a search limit is optional (Make best practice).
+    if (mappable.some((param) => param.name === 'limit' && param.required)) fail(`${where}: the search limit must not be required`);
     if (communication?.response?.limit !== '{{parameters.limit}}') fail(`${where}: response.limit must use parameters.limit`);
   }
   // The user enters only a path. A fixed host keeps the token on the Taskade API.

@@ -1,55 +1,129 @@
-# Make app review: submission checklist
+# Make app: test scenarios and review checklist
 
-This file lists the steps to create, test, publish, and submit the Taskade app for the Make app review. The checklist follows the Make developer documentation:
+This file is a test plan for the Taskade app for Make, and the list of Make review rules that the app meets. You can run the test plan on your own Make app after you deploy this folder to it (see [README.md](README.md#deploy-changes)).
 
-- [App review overview](https://developers.make.com/custom-apps-documentation/app-review/overview)
+The checklist follows the Make developer documentation:
+
 - [App review prerequisites](https://developers.make.com/custom-apps-documentation/app-review/prerequisites)
 - [Request app review](https://developers.make.com/custom-apps-documentation/app-review/request-app-review)
-- [OAuth 2.0 connection](https://developers.make.com/custom-apps-documentation/app-components/connections/oauth2)
-- [Attached dedicated webhooks](https://developers.make.com/custom-apps-documentation/app-components/webhooks/dedicated/attached)
-- [Universal module, REST](https://developers.make.com/custom-apps-documentation/app-components/modules/universal-module/rest)
-- [Local development for apps](https://developers.make.com/custom-apps-documentation/make-apps-editor/apps-sdk/local-development-for-apps/deploy-changes-from-local-app-to-make-app)
+- [App visibility](https://developers.make.com/custom-apps-documentation/create-your-first-app/app-visibility)
 
-## 1. Create the app in Make
+## Before you test
 
-1. Sign in to Make with a Taskade-owned account (not a personal account), so that the app stays with the company. Note the zone in the URL (for example `us1`).
-2. Go to **Custom apps** and create an app:
-   - Name: `taskade` (Make adds a suffix if the name is taken; the suffix becomes part of the app ID)
-   - Label: `Taskade`
-   - Description: `Create tasks and projects, prompt AI agents, and react to Taskade events.`
-   - Theme: the Taskade brand color
-   - Language: English. Countries: all.
-3. Upload `assets/icon-512.png` as the app icon.
-4. Copy the app ID into `origins[0].appId` in `makecomapp.json`, and the zone API URL (for example `https://us1.make.com/api`) into `origins[0].baseUrl`. Replace the `-FILL-ME-` label.
-5. Create a Make API token with the scopes `sdk-apps:read` and `sdk-apps:write` (Profile > API access). Save it in `packages/make-app-taskade/.secrets/apikey`. Never commit this file.
-6. In VS Code with the Make Apps Editor extension, right-click `makecomapp.json` and select **Deploy to Make**. When the extension asks how to pair each local component, select **create new**.
+| You need | Why |
+|---|---|
+| This folder deployed to your Make app | The scenarios use the modules of this source. |
+| A Taskade account on the Pro plan or higher | Watch modules need webhooks, which need Pro or higher. |
+| A second Taskade account, member of the same test workspace | Taskade sends comment and assignment events only to the person who gets the notification, never for your own action. |
+| A test workspace with no personal data | Make reviewers read the scenario logs. |
+| For the **Taskade** (OAuth2) connection: an OAuth2 application of your own in Taskade | The **Client ID** help of the connection names the redirect URL. See [Taskade authentication](https://docs.taskade.com/developers/authentication). The **Taskade (personal access token)** connection needs no application. |
 
-## 2. Create the Taskade OAuth2 client for Make
+## Test scenarios
 
-1. In Taskade, sign in with the company account that owns integrations. Open **Settings > API > OAuth2 Applications** and create an application named `Make`.
-2. Add the redirect URL `https://www.make.com/oauth/cb/app` (the connection sends `oauth.localRedirectUri`, which Make recommends for apps that go to review).
-3. In Make, open the **Taskade** connection, tab **Common data**, and enter:
+Build each scenario by hand in the scenario editor of your Make organization. Use the custom app **Taskade** that you deployed. Name each scenario as in the headings below.
 
-   ```json
-   { "clientId": "<client ID>", "clientSecret": "<client secret>" }
+### Connections
+
+| Step | Look for |
+|---|---|
+| In any Taskade module, add a **Taskade** connection and sign in to Taskade | The Taskade consent page shows the name of your OAuth2 application. The new connection shows `@<your handle>` after its name. |
+| Add a **Taskade (personal access token)** connection with a token from Taskade **Settings > API** (it starts with `tskdp_`) | The connection shows `@<your handle>`. |
+| Add one more token connection with a wrong token | The error `[401] Taskade rejected the personal access token. Create a new token in Taskade under Settings > API.` |
+
+### Scenario A: all actions in one chain
+
+Use the **Taskade** (OAuth2) connection in every module. Click **Run once**. Every module must end with a green check.
+
+| # | Module | Fields |
+|---|---|---|
+| 1 | Create a project | Workspace: the test workspace. Content: `# Make review test project` and a second line `- Seed task` |
+| 2 | Create a task | Project: map `1. Project ID`. Text: `Task from Make` |
+| 3 | Update a task | Project: `1. Project ID`. Task: map `2. Task ID`. Text: `Task from Make, updated` |
+| 4 | Set a task note | Project: `1. Project ID`. Task: `2. Task ID`. Note: `Note from Make` |
+| 5 | Set a task date | Project: `1. Project ID`. Task: `2. Task ID`. Date: `{{addDays(now; 1)}}`. All day: Yes |
+| 6 | Set a task custom field | A test project that has a custom field of type Text, one of its tasks, and that field. Value type: Text. Value: `Set by Make` |
+| 7 | Assign a task | Project: `1. Project ID`. Task: `2. Task ID`. Assignees: your own handle |
+| 8 | Create a task | Project: `1. Project ID`. Text: `Move target` |
+| 9 | Move a task | Project: `1. Project ID`. Task: `2. Task ID`. Target task: `8. Task ID`. Position: After (sibling below) |
+| 10 | Complete a task | Project: `1. Project ID`. Task: `2. Task ID` |
+| 11 | Delete a task | Project: `1. Project ID`. Task: `8. Task ID` |
+| 12 | Copy a project | Project: `1. Project ID`. Workspace: the test workspace. Project title: `Make review test copy` |
+| 13 | Get a project | Project: `12. Project ID` |
+| 14 | Create a project from a template | Workspace: the test workspace. Template: any template in the list |
+| 15 | Generate an AI agent | Workspace: the test workspace. Description: `An agent that sums up project updates in three short bullet points.` |
+| 16 | Prompt an AI agent | Workspace: the test workspace. AI agent: map `15. AI agent ID`. Prompt: `Say hello in five words.` |
+| 17 | Make an API call | URL: `/v2/listSpaces`. Method: `POST`. Body: `{}` |
+
+Look for: module 13 outputs Icon, Completed, Archived, Workspace color, and Tags. Module 16 outputs a Response. Module 17 outputs status code 200 and a list of workspaces. In Taskade, the test project shows `Task from Make, updated` as complete, with its note, date, and assignee.
+
+Generate an AI agent and Prompt an AI agent use Taskade AI credits.
+
+### Scenario B: searches
+
+Use the **Taskade (personal access token)** connection here, so that the logs show both connections. List tasks reads 1000 tasks in each request, so the paging test needs a project with more than 1000 tasks. Create it once:
+
+1. Run this command to print the Markdown of a project with 1050 tasks:
+
+   ```bash
+   node -e "console.log(['# Paging test', ...Array.from({ length: 1050 }, (_, i) => '- Task ' + (i + 1))].join('\\n'))"
    ```
 
-   The common data stays in Make. `makecomapp.json` sets `common: null` for both connections, so a deploy never reads or writes it.
+2. In a separate scenario, run **Create a project** once with that text in **Content** and the test workspace.
 
-## 3. Test with scenarios
+Then build scenario B:
 
-Use a Taskade account on the Pro plan or higher: the Watch modules need webhooks, which free plans do not have. Remove personal data from test content before you run the scenarios.
+| # | Module | Fields |
+|---|---|---|
+| 1 | Get a project | Project: the paging test project |
+| 2 | Router | Three routes |
+| 3 | List tasks (route 1) | Project: the same project. Limit: `1100` |
+| 4 | List projects (route 2) | Workspace: the test workspace. Limit: `10` |
+| 5 | List AI agents (route 3) | Workspace: the test workspace. Limit: `10` |
 
-- [ ] Create a **Taskade** (OAuth2) connection, and a **Taskade (personal access token)** connection. Confirm that each shows `@handle` under its name.
-- [ ] Create a token connection with a wrong token. Confirm the 401 error message.
-- [ ] Scenario A, one chain that runs without errors: Create a Project > Create a Task > Update a Task > Set a Task Note > Set a Task Date > Set a Task Custom Field (needs a project with a custom field) > Assign a Task > Move a Task > Complete a Task > Delete a Task > Copy a Project > Get a Project > Create a Project from a Template > Generate an AI Agent > Prompt an AI Agent > Make an API Call (method `POST`, URL `v2/listSpaces`, body `{}`).
-- [ ] Scenario B: List Tasks, List Projects, and List AI Agents, each at the end of its own router route. Use a project with more than 100 tasks and a limit above 100, so the log shows a second page for List Tasks.
-- [ ] Scenario C: each Watch module, one per scenario. Create the webhook in the module, and confirm that `GET https://www.taskade.com/api/v2/webhooks` (with your token) lists it. Make the event happen in Taskade, and confirm one bundle per event. For Watch New Comments, Watch Task Assignments and Watch Project Assignments, use a second Taskade account to comment or assign: Taskade sends these events only to the person who gets the notification, and never for your own comment or for an assignment to yourself. Then delete the webhook on the Make **Webhooks** page, and confirm that it is gone from the list. (Make runs attach when you create the webhook and detach when you delete it, not when you turn the scenario on or off.)
-- [ ] Scenario C2: one Watch webhook with a workspace filter. Confirm that an event in that workspace arrives, and that an event in one of its folders does not arrive unless you also add the folder ID.
-- [ ] Scenario D: a scenario that produces an error, for example Get a Project with an ID that does not exist (404 message).
-- [ ] Run all scenarios again right before you request the review, and after every fix. Make keeps logs for a limited time only.
+Click **Run once**. Look for: List tasks returns all 1050 tasks as bundles, and its log shows two requests to `/v2/listTasks` (the second one has `after`). Each search sits at the end of its route.
 
-## 4. Review prerequisites
+### Scenario C: one scenario for each Watch module
+
+Make six scenarios. Each holds one Watch module and nothing else: Watch tasks due, Watch new comments, Watch task assignments, Watch new projects, Watch project assignments, Watch new project members.
+
+For each one:
+
+1. Add the Watch module and click **Create a webhook**. Leave **Workspaces** and **Folder IDs** empty. Select the **Taskade** connection.
+2. In Taskade, open **Settings > API**. Look for: the new webhook is in the list.
+3. Turn the scenario on.
+4. Make the event happen in Taskade:
+
+   | Module | Event |
+   |---|---|
+   | Watch tasks due | Assign a task in the test workspace to yourself, give it a due date and time a few minutes ahead, and wait until it is due |
+   | Watch new comments | The second account comments on a task in a project you are a member of |
+   | Watch task assignments | The second account assigns a task to you |
+   | Watch new projects | Create a project in the test workspace |
+   | Watch project assignments | The second account assigns a project to you |
+   | Watch new project members | The second account joins one of your projects |
+
+5. Look for: the scenario history shows one run with one bundle for each event.
+6. Delete the webhook on the Make **Webhooks** page when you no longer need it. Look for: Taskade **Settings > API** no longer lists it. Keep it while a review of your app runs.
+
+### Scenario C2: workspace filter
+
+1. Add **Watch new projects** and create a new webhook. In **Workspaces**, select the test workspace. Leave **Folder IDs** empty.
+2. Turn the scenario on.
+3. Create a project in the test workspace (not in a folder). Look for: one bundle.
+4. Create a project in a folder of that workspace. Look for: no bundle. A workspace does not include its folders. To get folder events, add the folder ID to **Folder IDs**.
+
+### Scenario D: an API error
+
+1. Add **Get a project**. The Project field opens in map mode. Enter `doesNotExist0000`.
+2. Click **Run once**. Look for: the module fails with an error that starts with `[404]`.
+
+### Before you request a review
+
+- Run every scenario again right before you request the review, and after every fix: A, B, and D with **Run once**, and C and C2 by making each event happen again in Taskade. Make keeps logs for a limited time only.
+- Delete test connections that you do not use in a scenario (for example the connection with the wrong token).
+- Copy the URL of each scenario from the browser address bar. The Make review form asks for links to the test scenarios and to one scenario with an API error.
+
+## Review prerequisites
 
 | Make requirement | Status in this app |
 |---|---|
@@ -58,34 +132,32 @@ Use a Taskade account on the Pro plan or higher: the Watch modules need webhooks
 | The API has its own domain | Done: `www.taskade.com`. |
 | The connection asks only for the credentials it needs | Done: OAuth2 (client ID and secret are optional advanced fields), or one token. |
 | Base and connections sanitize secrets | Done: `log.sanitize` on the base, on every token request, and on webhook attach (`response.body.secret`). |
-| Base and connections handle errors | Done: the base maps 400, 401, 402, 403, 404, 429, and a default message. The token connection maps 401. Both connections have a default message. |
+| Base and connections handle errors | Done: the base maps 400, 401, 402, 403, 404, 429, and a default message. The token connection maps 401. Both connections have a default message. The OAuth2 token and refresh requests show the OAuth error of Taskade. |
 | The connection calls an API endpoint and rejects bad credentials | Done: `GET /oauth2/ping` returns the handle, or 401. |
-| Correct module labels and descriptions | Done: Watch, Create a, Update a, Get a, List, Make an API Call. Descriptions are full sentences. |
-| One universal module with a relative URL | Done: Make an API Call takes a path, and the host `https://www.taskade.com/api` is fixed, so the token cannot go to another host. |
-| Interfaces match the output | Done: `test/validate.mjs` checks that every sample key is in the interface. |
-| Dates are formatted in parameters and typed in interfaces | Done: Set a Task Date uses `formatDate()`. Due dates in Watch Tasks Due are `date` fields. |
-| Searches, triggers, and RPCs have a limit and use pagination | Done for searches and RPCs: `limit` parameter or `response.limit`, cursor paging for tasks, page paging for projects, members, and templates. Instant triggers produce one bundle per webhook call, so they have no limit. |
-| Each module is in a test scenario | Owner: section 3. |
-| No test modules or test connections left | Owner: delete them before you publish. Make cannot delete a component of a published app. |
+| Correct module labels and descriptions | Done: sentence case labels (Watch new projects, Create a task, Get a project, List tasks, Make an API call). Descriptions use the Make formats (Triggers when, Creates a new, Returns information about, Returns a list of, Sends a custom API call to Taskade). |
+| Modules in groups, in order | Done: Triggers first, then Tasks, Projects, and AI agents in read, create, update, delete order, then Other. |
+| Get, update, and delete modules map the item ID | Done: the item select of these modules has `"mode": "edit"`. |
+| One universal module with a relative URL | Done: Make an API call takes a path that starts with `/`, for example `/v2/listSpaces`. The host `https://www.taskade.com/api` is fixed, so the token cannot go to another host. |
+| Interfaces match the output | Done: each interface lists the fields of the API response, and `test/validate.mjs` checks that every sample key is in the interface. |
+| Dates are formatted in parameters and typed in interfaces | Done: Set a task date uses `formatDate()`. Due dates in Watch tasks due are `date` fields. |
+| Searches, triggers, and RPCs have a limit and use pagination | Done for searches and RPCs: an optional `limit` parameter (default 10) or `response.limit`, cursor paging for tasks (1000 tasks for each request, the API maximum), page paging for projects, members, and templates. Instant triggers produce one bundle per webhook call, so they have no limit. |
+| Each module is in a test scenario | [Test scenarios](#test-scenarios): A has 16 modules, B has 3, C has 6. |
+| No test modules or test connections left | [Before you request a review](#before-you-request-a-review). Make cannot delete a component of a published app. |
 
-## 5. Publish and request the review
+## Publish and review
 
-1. Remove test modules and test connections, if any.
-2. Click **Publish**. This cannot be undone.
-3. On the **Modules** tab, make each module visible.
-4. Open the **Review** tab and fill in the form:
-   - API documentation: `https://www.taskade.com/api/documentation/v2`
-   - Help: `https://help.taskade.com`
-   - Links to the test scenarios from section 3
-5. Click **Request review**. Answer the email "App review: Taskade" from Make. After each fix, deploy, run the scenarios again, and reply.
+These steps follow [Request app review](https://developers.make.com/custom-apps-documentation/app-review/request-app-review).
 
-After approval, Make gives the app a development version. Deploy every later change to it first, test, and then promote it.
+- Publishing cannot be undone. After you publish, you cannot delete the app, make it private again, or delete a module or other component ([App visibility](https://developers.make.com/custom-apps-documentation/create-your-first-app/app-visibility)). Remove test components before you publish.
+- After you publish, make each module visible on the **Modules** tab. A hidden module is not in the module picker of a new scenario.
+- Request the review on the **Review (New)** tab of your app, with links to the test scenarios above.
+- Changes to an approved app need Make approval ([Approval of changes](https://developers.make.com/custom-apps-documentation/app-maintenance/updating-your-app/approved-apps/approval-of-changes-in-approved-app)).
 
 ## Known limits
 
 - Webhooks need the Taskade Pro plan or higher. On other plans, attach fails with 402 and the error message says so.
 - The workspace filter of a webhook matches the space of the event exactly. A workspace does not include its folders, so the webhook also takes a list of folder IDs.
-- An all-day date in Set a Task Date is read in the timezone of the Make profile. A date with a time is sent in the Timezone field, or in UTC.
+- An all-day date in Set a task date is read in the timezone of the Make profile. A date with a time is sent in the Timezone field, or in UTC.
 - Make cannot check the `X-Taskade-Signature` header, because a Make webhook does not expose the raw body. The dedicated webhook URL is secret to the scenario.
-- Set a Task Date sends the start date. To set a date range, use Make an API Call with the method `POST`, the URL `v2/setTaskDate`, and a `start` and `end` object.
-- Update a Task and Set a Task Note take one line of text. The API rejects line breaks there.
+- Set a task date sends the start date. To set a date range, use Make an API call with the method `POST`, the URL `/v2/setTaskDate`, and a `start` and `end` object.
+- Update a task and Set a task note take one line of text. The API rejects line breaks there.

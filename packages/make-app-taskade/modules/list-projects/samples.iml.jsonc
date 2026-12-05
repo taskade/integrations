@@ -1,4 +1,14 @@
 {
 	"id": "F6Rsgnp1h8sd5w5Q",
-	"name": "Launch plan"
+	"name": "Launch plan",
+	"icon": {
+		"type": "emoji",
+		"value": "🚀"
+	},
+	"completed": false,
+	"archived": false,
+	"color": "blue",
+	"tags": [
+		"launch"
+	]
 }

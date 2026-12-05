@@ -1,10 +1,19 @@
 [
 	{
-		"label": "Tasks",
+		"label": "Triggers",
 		"modules": [
 			"watchTasksDue",
 			"watchTaskAssignments",
 			"watchComments",
+			"watchProjects",
+			"watchProjectAssignments",
+			"watchProjectMembers"
+		]
+	},
+	{
+		"label": "Tasks",
+		"modules": [
+			"listTasks",
 			"createTask",
 			"updateTask",
 			"completeTask",
@@ -13,29 +22,25 @@
 			"setTaskDate",
 			"setTaskNote",
 			"setTaskField",
-			"deleteTask",
-			"listTasks"
+			"deleteTask"
 		]
 	},
 	{
 		"label": "Projects",
 		"modules": [
-			"watchProjects",
-			"watchProjectAssignments",
-			"watchProjectMembers",
+			"listProjects",
+			"getProject",
 			"createProject",
 			"createProjectFromTemplate",
-			"copyProject",
-			"getProject",
-			"listProjects"
+			"copyProject"
 		]
 	},
 	{
 		"label": "AI agents",
 		"modules": [
-			"promptAgent",
+			"listAgents",
 			"generateAgent",
-			"listAgents"
+			"promptAgent"
 		]
 	},
 	{

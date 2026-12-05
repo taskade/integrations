@@ -3,7 +3,7 @@
 	"method": "POST",
 	"body": {
 		"projectId": "{{parameters.projectId}}",
-		"limit": 100
+		"limit": 1000
 	},
 	"response": {
 		"iterate": "{{body.items}}",
@@ -13,9 +13,9 @@
 	"pagination": {
 		"body": {
 			"projectId": "{{parameters.projectId}}",
-			"limit": 100,
+			"limit": 1000,
 			"after": "{{get(last(body.items), 'id')}}"
 		},
-		"condition": "{{length(body.items) >= 100}}"
+		"condition": "{{length(body.items) >= 1000}}"
 	}
 }

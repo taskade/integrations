@@ -5,6 +5,7 @@
 		"label": "Project",
 		"required": true,
 		"help": "Select one of the projects you viewed recently, or map a project ID.",
-		"options": "rpc://listProjects"
+		"options": "rpc://listProjects",
+		"mode": "edit"
 	}
 ]
