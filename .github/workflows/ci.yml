@@ -43,3 +43,24 @@ jobs:
         env:
           npm_config_ignore_scripts: 'true'
         run: npm run scan
+
+  langchain-taskade:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.13']
+    defaults:
+      run:
+        working-directory: packages/langchain-taskade
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      # pip 25.1 or later reads the dependency groups of pyproject.toml.
+      - run: python -m pip install --upgrade pip
+      - run: pip install -e . --group test --group lint
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy langchain_taskade tests
+      - run: pytest
