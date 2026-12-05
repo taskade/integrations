@@ -1,5 +1,7 @@
 # n8n-nodes-taskade
 
+> **The source of this node moves to its own repository, [taskade/n8n-nodes-taskade](https://github.com/taskade/n8n-nodes-taskade).** n8n verifies a community node only from a dedicated repository. Version 1.0.3 and later versions publish from the new repository. Open new issues and pull requests for the node there.
+
 The official [Taskade](https://www.taskade.com) node for [n8n](https://n8n.io). Create and update tasks, build projects from Markdown or templates, prompt Taskade AI agents, and start workflows from Taskade events. The node runs on the [Taskade Public API v2](https://www.taskade.com/api/documentation/v2).
 
 ![The comment-to-agent example workflow: Taskade Trigger, then Agent > Prompt, then Task > Create](https://raw.githubusercontent.com/taskade/integrations/master/docs/n8n/example-workflow.png)
