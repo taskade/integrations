@@ -25,10 +25,10 @@ jobs:
         with:
           # The Dify plugin runtime runs Python 3.12.
           python-version: '3.12'
-      - run: python -m pip install -r requirements.txt pytest ruff
+      - run: python -m pip install -r requirements.txt pytest pytest-socket ruff
       - run: ruff check .
       - run: ruff format --check .
-      # Offline tests: every request is mocked.
+      # Offline tests: every request is mocked, and pytest-socket blocks the network.
       - run: python -m pytest -q
       - name: Package the plugin with the Dify plugin CLI
         run: |

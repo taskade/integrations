@@ -12,6 +12,7 @@ from dify_plugin.core.entities.plugin.setup import PluginConfiguration
 from dify_plugin.core.utils.class_loader import load_single_subclass_from_source
 from dify_plugin.entities.tool import ToolInvokeMessage, ToolProviderConfiguration
 from dify_plugin.errors.tool import ToolProviderCredentialValidationError
+from pytest_socket import SocketBlockedError
 
 import taskade_client
 
@@ -77,6 +78,12 @@ def run(name: str, params: dict[str, Any]) -> list[ToolInvokeMessage]:
     return list(load_tool(name).invoke(params))
 
 
+def sent(api, operation: str) -> dict[str, Any]:
+    """Return the JSON body of the last request, after a check that it went to this exact operation."""
+    assert api.calls[-1]["url"] == f"{taskade_client.BASE_URL}/{operation}"
+    return api.calls[-1]["json"]
+
+
 def only_json(messages: list[ToolInvokeMessage]) -> dict[str, Any]:
     assert len(messages) == 1
     assert messages[0].type == ToolInvokeMessage.MessageType.JSON
@@ -96,6 +103,12 @@ def test_manifest_and_provider_load_with_the_sdk_models():
     assert manifest["privacy"] == "PRIVACY.md"
     assert (ROOT / "PRIVACY.md").is_file()
     assert (ROOT / "_assets" / manifest["icon"]).is_file()
+    # dify_plugin 0.11.1: its compatibility table gives Dify 1.14.0 for SDK 0.8.1 and later.
+    assert manifest["meta"]["minimum_dify_version"] == "1.14.0"
+    assert "dify_plugin==0.11.1" in (ROOT / "requirements.txt").read_text().split()
+    # The plugin daemon has no `network` key and drops it. The Marketplace validator requires `contact`.
+    assert "network" not in manifest
+    assert manifest["contact"] == "support@taskade.com"
 
     provider = ToolProviderConfiguration(**yaml.safe_load((ROOT / "provider" / "taskade.yaml").read_text()))
     assert [tool.identity.name for tool in provider.tools] == TOOL_NAMES
@@ -115,7 +128,7 @@ def test_provider_validates_the_token_with_list_spaces(api):
     )
     api.reply = FakeResponse(200, {"ok": True, "items": [{"id": "ws1", "name": "Home"}]})
     cls().validate_credentials({"api_key": TOKEN})
-    assert api.calls[-1]["url"] == "https://www.taskade.com/api/v2/listSpaces"
+    assert sent(api, "listSpaces") == {}
     assert api.calls[-1]["headers"]["Authorization"] == f"Bearer {TOKEN}"
 
     api.reply = FakeResponse(401, {"ok": False, "code": "UNAUTHORIZED", "message": "Unauthorized"})
@@ -129,7 +142,7 @@ def test_provider_validates_the_token_with_list_spaces(api):
 def test_list_workspaces(api):
     api.reply = FakeResponse(200, {"ok": True, "items": [{"id": "ws1", "name": "Home"}]})
     assert only_json(run("list_workspaces", {})) == {"workspaces": [{"id": "ws1", "name": "Home"}], "count": 1}
-    assert api.calls[-1]["json"] == {}
+    assert sent(api, "listSpaces") == {}
 
 
 def test_list_projects_sends_the_status_filter(api):
@@ -138,19 +151,18 @@ def test_list_projects_sends_the_status_filter(api):
     )
     result = only_json(run("list_projects", {"space_id": " ws1 ", "status": "open"}))
     assert result == {"projects": [{"id": "p1", "name": "Plan", "completed": False}], "count": 1}
-    assert api.calls[-1]["json"] == {"spaceId": "ws1", "completed": False}
+    assert sent(api, "listProjects") == {"spaceId": "ws1", "completed": False}
 
     run("list_projects", {"space_id": "ws1"})
-    assert api.calls[-1]["json"] == {"spaceId": "ws1"}
+    assert sent(api, "listProjects") == {"spaceId": "ws1"}
 
 
 def test_list_tasks_body(api):
     run("list_tasks", {"project_id": "p1", "status": "completed", "after": "t9", "limit": 5})
-    assert api.calls[-1]["url"].endswith("/listTasks")
-    assert api.calls[-1]["json"] == {"projectId": "p1", "limit": 5, "completed": True, "after": "t9"}
+    assert sent(api, "listTasks") == {"projectId": "p1", "limit": 5, "completed": True, "after": "t9"}
 
     run("list_tasks", {"project_id": "p1"})
-    assert api.calls[-1]["json"] == {"projectId": "p1", "limit": 100}
+    assert sent(api, "listTasks") == {"projectId": "p1", "limit": 100}
 
     with pytest.raises(ValueError, match="limit"):
         run("list_tasks", {"project_id": "p1", "limit": 5000})
@@ -161,14 +173,14 @@ def test_get_project_markdown_returns_text(api):
         200, {"ok": True, "item": {"id": "p1", "name": "Plan", "contentType": "text/markdown", "content": "# Plan"}}
     )
     assert only_text(run("get_project_markdown", {"project_id": "p1"})) == "# Plan"
-    assert api.calls[-1]["json"] == {"projectId": "p1"}
+    assert sent(api, "exportProject") == {"projectId": "p1"}
 
 
 def test_create_task_body(api):
     api.reply = FakeResponse(200, {"ok": True, "items": [{"id": "t1", "text": "Call Ana", "completed": False}]})
     result = only_json(run("create_task", {"project_id": "p1", "content": "Call Ana"}))
     assert result == {"task": {"id": "t1", "text": "Call Ana", "completed": False}, "project_id": "p1"}
-    assert api.calls[-1]["json"] == {
+    assert sent(api, "createTask") == {
         "projectId": "p1",
         "tasks": [{"contentType": "text/markdown", "content": "Call Ana", "placement": "beforeend"}],
     }
@@ -183,14 +195,14 @@ def test_complete_task_body(api):
     api.reply = FakeResponse(200, {"ok": True, "item": {"id": "t1", "completed": True, "recurred": False}})
     result = only_json(run("complete_task", {"project_id": "p1", "task_id": "t1"}))
     assert result == {"task": {"id": "t1", "completed": True, "recurred": False}}
-    assert api.calls[-1]["json"] == {"projectId": "p1", "taskId": "t1"}
+    assert sent(api, "completeTask") == {"projectId": "p1", "taskId": "t1"}
 
 
 def test_create_project_body(api):
     api.reply = FakeResponse(200, {"ok": True, "item": {"id": "p2", "name": "Launch"}})
     result = only_json(run("create_project", {"space_id": "ws1", "content": "# Launch\n- Plan", "view": "board"}))
     assert result == {"project": {"id": "p2", "name": "Launch"}}
-    assert api.calls[-1]["json"] == {
+    assert sent(api, "createProject") == {
         "spaceId": "ws1",
         "contentType": "text/markdown",
         "content": "# Launch\n- Plan",
@@ -198,7 +210,7 @@ def test_create_project_body(api):
     }
 
     run("create_project", {"space_id": "ws1", "content": "# Launch"})
-    assert "view" not in api.calls[-1]["json"]
+    assert "view" not in sent(api, "createProject")
 
 
 def test_list_agents_leaves_out_the_tool_map(api):
@@ -207,12 +219,13 @@ def test_list_agents_leaves_out_the_tool_map(api):
     )
     result = only_json(run("list_agents", {"space_id": "ws1"}))
     assert result == {"agents": [{"id": "a1", "name": "Support", "description": "Answers"}], "count": 1}
+    assert sent(api, "listAgents") == {"spaceId": "ws1"}
 
 
 def test_prompt_agent_returns_the_answer_with_the_long_timeout(api):
     api.reply = FakeResponse(200, {"ok": True, "summary": "Hello"})
     assert only_text(run("prompt_agent", {"space_id": "ws1", "agent_id": "a1", "prompt": "Hi"})) == "Hello"
-    assert api.calls[-1]["json"] == {"spaceId": "ws1", "agentId": "a1", "prompt": "Hi"}
+    assert sent(api, "promptAgent") == {"spaceId": "ws1", "agentId": "a1", "prompt": "Hi"}
     assert api.calls[-1]["timeout"] == taskade_client.AGENT_TIMEOUT
 
 
@@ -231,6 +244,26 @@ def test_api_errors_name_the_operation_and_never_the_token(api):
 
     api.reply = FakeResponse(502, None)
     with pytest.raises(taskade_client.TaskadeAPIError, match="HTTP 502"):
+        run("list_workspaces", {})
+
+
+@pytest.mark.parametrize(
+    ("name", "params"),
+    [
+        ("list_workspaces", {}),
+        ("complete_task", {"project_id": "p1", "task_id": "t1"}),
+        ("prompt_agent", {"space_id": "ws1", "agent_id": "a1", "prompt": "Hi"}),
+    ],
+)
+def test_a_200_reply_with_ok_false_is_an_error(api, name, params):
+    api.reply = FakeResponse(200, {"ok": False, "code": "FORBIDDEN", "message": "No access"})
+    with pytest.raises(taskade_client.TaskadeAPIError, match="HTTP 200 FORBIDDEN: No access"):
+        run(name, params)
+
+
+def test_an_unmocked_request_cannot_reach_the_network():
+    # pytest-socket (--disable-socket in pyproject.toml) blocks every real connection.
+    with pytest.raises(SocketBlockedError):
         run("list_workspaces", {})
 
 
