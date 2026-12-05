@@ -7,8 +7,8 @@ import type { TaskadeClientOptions } from './client.js';
 const MAX_TEXT_CHARACTERS = 100_000;
 const DEFAULT_TEXT_CHARACTERS = 20_000;
 
-const spaceIdSchema = z.string().min(1).describe('The workspace ID, from taskade-list-workspaces.');
-const projectIdSchema = z.string().min(1).describe('The project ID, from taskade-list-projects.');
+const spaceIdSchema = z.string().min(1).describe('The workspace ID, from taskadeListWorkspaces.');
+const projectIdSchema = z.string().min(1).describe('The project ID, from taskadeListProjects.');
 
 function limitSchema(defaultValue: number, maxValue: number, noun: string) {
   return z
@@ -206,7 +206,7 @@ export function createTaskadeTools(config: TaskadeClientOptions = {}) {
     inputSchema: z.object({
       projectId: projectIdSchema,
       content: z.string().min(1).max(2_000).describe('The task text, at most 2000 characters. Markdown is allowed.'),
-      parentTaskId: z.string().min(1).optional().describe('A task ID from taskade-list-tasks.'),
+      parentTaskId: z.string().min(1).optional().describe('A task ID from taskadeListTasks.'),
     }),
     outputSchema: z.object({
       id: z.string(),
@@ -238,7 +238,7 @@ export function createTaskadeTools(config: TaskadeClientOptions = {}) {
       'Mark a Taskade task as complete. A task that repeats moves its date forward instead, and recurred is then true.',
     inputSchema: z.object({
       projectId: projectIdSchema,
-      taskId: z.string().min(1).describe('The task ID, from taskade-list-tasks.'),
+      taskId: z.string().min(1).describe('The task ID, from taskadeListTasks.'),
     }),
     outputSchema: z.object({
       id: z.string(),
@@ -309,7 +309,7 @@ export function createTaskadeTools(config: TaskadeClientOptions = {}) {
       'Send a prompt to a Taskade AI agent and return its reply. Each prompt uses AI credits of the Taskade account.',
     inputSchema: z.object({
       spaceId: spaceIdSchema,
-      agentId: z.string().min(1).describe('The agent ID, from taskade-list-agents.'),
+      agentId: z.string().min(1).describe('The agent ID, from taskadeListAgents.'),
       prompt: z.string().min(1).describe('The message for the agent.'),
       maxCharacters: maxCharactersSchema,
     }),
