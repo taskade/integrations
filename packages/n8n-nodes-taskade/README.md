@@ -33,7 +33,7 @@ Use OAuth2 when each n8n user connects their own Taskade account.
 2. In Taskade, open **Settings > API > OAuth2 Applications**, create an application, and add that redirect URL.
 3. Copy the client ID and client secret into the n8n credential, then click **Connect my account**.
 
-Access tokens expire after one hour. n8n refreshes them for you.
+Access tokens expire after one hour, as the [Taskade authentication docs](https://www.taskade.com/docs/getting-started/authentication) state. n8n refreshes them for you.
 
 ## Operations
 
