@@ -28,7 +28,7 @@ const perform = async (z: ZObject, bundle: Bundle) => {
   // fallback signal when they are missing.
   const hasMore = typeof data.hasMore === 'boolean' ? data.hasMore : items.length === PAGE_SIZE;
   const next = typeof data.nextCursor === 'string' && data.nextCursor !== '' ? data.nextCursor : undefined;
-  return nextDropdownPage(z, 'tasks', projectId, position, items, { hasMore, next });
+  return nextDropdownPage(z, bundle, 'tasks', projectId, position, items, { hasMore, next });
 };
 
 export default {

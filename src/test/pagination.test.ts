@@ -161,10 +161,13 @@ describe('dropdowns on other page-numbered lists', () => {
 // The task list also answers `hasMore` and `nextCursor`, as the live v1
 // response does. The block list has no such fields. The fake `z` keeps the
 // one cursor that Zapier stores for each Zap.
-const cursorZ = (total: number, options: { ignoreAfter?: boolean; deleteAfterFirstRequest?: string } = {}) => {
+const cursorZ = (
+  total: number,
+  options: { ignoreAfter?: boolean; deleteAfterFirstRequest?: string; idPrefix?: string } = {},
+) => {
   const lists: Record<string, Array<{ id: string; text: string; completed: boolean }>> = {
     tasks: Array.from({ length: total }, (_, index) => ({
-      id: `task-${index + 1}`,
+      id: `${options.idPrefix ?? 'task-'}${index + 1}`,
       text: `Task ${index + 1}`,
       completed: false,
     })),
@@ -236,12 +239,49 @@ describe('dropdowns on cursor lists (#50)', () => {
     expect(calls[1].params).toEqual({ limit: '100', after: 'block-100' });
   });
 
-  it('stores the cursor with the list name and the project ID', async () => {
+  it('stores the cursor with the list name, the project ID and the page', async () => {
     const { z, store } = cursorZ(250);
     await GetAllTasks.operation.perform(z, bundleFor({ project_id: 'project-1' }, 0));
-    expect(store.cursor).toBe('tasks:project-1:task-1:task-100');
+    expect(store.cursor).toBe('tasks:project-1:0:task-1:task-100');
     await GetAllBlocks.operation.perform(z, bundleFor({ project_id: 'project-1' }, 0));
-    expect(store.cursor).toBe('blocks:project-1:block-1:block-100');
+    expect(store.cursor).toBe('blocks:project-1:0:block-1:block-100');
+  });
+
+  it('keeps two task dropdowns on the same project apart', async () => {
+    // Move Task has two task fields on one project, and Zapier keeps one cursor for each Zap.
+    const { z } = cursorZ(400);
+    const fieldA0 = await GetAllTasks.operation.perform(z, bundleFor({ project_id: 'project-1' }, 0));
+    const fieldA1 = await GetAllTasks.operation.perform(z, bundleFor({ project_id: 'project-1' }, 1));
+    await GetAllTasks.operation.perform(z, bundleFor({ project_id: 'project-1' }, 0)); // field B
+    const fieldA2 = await GetAllTasks.operation.perform(z, bundleFor({ project_id: 'project-1' }, 2));
+    expect(ids(fieldA0)[0]).toBe('task-1');
+    expect(ids(fieldA1)[0]).toBe('task-101');
+    // Field A never shows the rows of page 0 or page 1 again.
+    expect(fieldA2).toEqual([]);
+  });
+
+  it('keeps two block dropdowns on the same project apart', async () => {
+    const { z } = cursorZ(400);
+    await GetAllBlocks.operation.perform(z, bundleFor({ project_id: 'project-1' }, 0));
+    await GetAllBlocks.operation.perform(z, bundleFor({ project_id: 'project-1' }, 1));
+    await GetAllBlocks.operation.perform(z, bundleFor({ project_id: 'project-1' }, 0));
+    expect(await GetAllBlocks.operation.perform(z, bundleFor({ project_id: 'project-1' }, 2))).toEqual([]);
+  });
+
+  it('reads a cursor whose IDs contain a colon', async () => {
+    const { z, calls } = cursorZ(250, { idPrefix: 'a:b:' });
+    await GetAllTasks.operation.perform(z, bundleFor({ project_id: 'project-1' }, 0));
+    const second = await GetAllTasks.operation.perform(z, bundleFor({ project_id: 'project-1' }, 1));
+    expect(ids(second)[0]).toBe('a:b:101');
+    expect(calls[1].params).toEqual({ limit: '100', after: 'a:b:100' });
+  });
+
+  it('offers no next page when a project has exactly 100 tasks and hasMore is false', async () => {
+    const { z, calls, store } = cursorZ(100);
+    expect(await GetAllTasks.operation.perform(z, bundleFor({ project_id: 'project-1' }, 0))).toHaveLength(100);
+    expect(store.cursor).toBe('');
+    expect(await GetAllTasks.operation.perform(z, bundleFor({ project_id: 'project-1' }, 1))).toEqual([]);
+    expect(calls).toHaveLength(1);
   });
 
   it('ignores the cursor of another dropdown in the same Zap', async () => {

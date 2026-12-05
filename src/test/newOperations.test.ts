@@ -51,6 +51,15 @@ describe('trigger: new_agent', () => {
     expect(calls[0].params).toEqual({ limit: '100', page: '1' });
   });
 
+  it('skips a null row, which the API schema allows', async () => {
+    const { z } = fakeZ(() => ({
+      status: 200,
+      json: { ok: true, items: [null, { id: 'agent-1', name: 'Agent 1', space_id: 'folder-1' }] },
+    }));
+    const result = await NewAgent.operation.perform(z, fakeBundle({ space_id: 'folder-1' }));
+    expect(result).toEqual([{ id: 'agent-1', name: 'Agent 1', folderId: 'folder-1' }]);
+  });
+
   it('names the field "Folder" in its label and its help text', () => {
     const [field] = NewAgent.operation.inputFields;
     expect(field.label).toBe('Folder');
@@ -189,6 +198,24 @@ describe('action: upload_file', () => {
       UploadFile.operation.perform(z, fakeBundle({ space_id: 'folder-1', file: 'https://files.example.com/empty' })),
     ).rejects.toThrow('The file is empty.');
     expect(calls).toHaveLength(1);
+  });
+
+  it('closes the download stream when the download fails', async () => {
+    const file = download([Buffer.from('not found')], {}, 404);
+    const { z } = uploadZ(file);
+    await expect(
+      UploadFile.operation.perform(z, fakeBundle({ space_id: 'folder-1', file: 'https://files.example.com/gone' })),
+    ).rejects.toThrow('HTTP 404');
+    expect((file.response.body as Readable).destroyed).toBe(true);
+  });
+
+  it('closes the download stream when Content-Length is over 25 MB', async () => {
+    const file = download([Buffer.alloc(MB)], { 'content-length': String(MAX_UPLOAD_BYTES + 1) });
+    const { z } = uploadZ(file);
+    await expect(
+      UploadFile.operation.perform(z, fakeBundle({ space_id: 'folder-1', file: 'https://files.example.com/big.zip' })),
+    ).rejects.toThrow('larger than 25 MB');
+    expect((file.response.body as Readable).destroyed).toBe(true);
   });
 
   it('shows its own message when the download fails', async () => {

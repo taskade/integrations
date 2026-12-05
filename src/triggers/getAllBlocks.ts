@@ -49,7 +49,7 @@ const perform = async (z: ZObject, bundle: Bundle) => {
 
   // The block list has no `hasMore` field, so a full page means "maybe more".
   const items = data.items.map((i) => ({ id: i.id, title: i.text }));
-  return nextDropdownPage(z, 'blocks', projectId, position, items, { hasMore: items.length === PAGE_SIZE });
+  return nextDropdownPage(z, bundle, 'blocks', projectId, position, items, { hasMore: items.length === PAGE_SIZE });
 };
 
 export default {

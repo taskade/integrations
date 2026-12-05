@@ -96,10 +96,13 @@ interface CursorPosition {
 
 /**
  * Reads the position of a dropdown on a cursor list (tasks or blocks) when
- * the user clicks "Load more". Zapier keeps ONE cursor for each Zap, so each
- * dropdown stores `<list>:<projectId>:<firstId>:<lastId>`. A cursor of another
- * dropdown or another project does not match the prefix and is ignored.
- * Returns null when there is nothing more to show: Zapier then stops.
+ * the user clicks "Load more". Zapier keeps ONE cursor for each Zap, and a
+ * Zap can have more than one dropdown on the same list (Move Task has two task
+ * fields). Each dropdown stores `<list>:<projectId>:<page>:<firstId>:<lastId>`,
+ * with each part URL-encoded, so an ID with a colon keeps its place. The cursor
+ * is used only when it holds the same list and project, and the page just
+ * before the page that Zapier asks for. Any other cursor belongs to another
+ * dropdown. Returns null when there is nothing more to show: Zapier then stops.
  */
 export const readDropdownCursor = async (
   z: ZObject,
@@ -114,37 +117,51 @@ export const readDropdownCursor = async (
   if (!Number.isInteger(page) || page < 0 || page >= MAX_PAGES) {
     return null;
   }
-  const prefix = `${list}:${projectId}:`;
-  const cursor = await z.cursor.get();
-  if (!cursor || !cursor.startsWith(prefix)) {
+  const parts = (await z.cursor.get() ?? '').split(':').map((part) => {
+    try {
+      return decodeURIComponent(part);
+    } catch {
+      return '';
+    }
+  });
+  if (parts.length !== 5) {
     return null;
   }
-  const [firstId, after] = cursor.slice(prefix.length).split(':');
+  const [storedList, storedProjectId, storedPage, firstId, after] = parts;
+  if (storedList !== list || storedProjectId !== projectId || storedPage !== String(page - 1)) {
+    return null;
+  }
   return firstId && after ? { firstId, after } : null;
 };
 
 /**
- * Keeps only the rows that the dropdown has not shown yet, and stores the
- * cursor for the next "Load more". If the API does not find the `after` row
- * (for example, because someone deleted it), it answers the first page again.
- * A page that starts with the first row of the list is such a repeat: it
- * shows no rows. After the last page, the cursor is cleared.
+ * Stores the cursor for the next "Load more" and returns the rows to show. If
+ * the API does not find the `after` row (for example, because someone deleted
+ * it), it answers the first page again. A page whose first row is a row of the
+ * cursor is such a repeat: it shows no rows. After the last page, the cursor
+ * is cleared.
  */
 export const nextDropdownPage = async <T extends { id: string }>(
   z: ZObject,
+  bundle: Bundle,
   list: 'tasks' | 'blocks',
   projectId: string,
   position: CursorPosition,
   items: T[],
   options: { hasMore: boolean; next?: string },
 ): Promise<T[]> => {
-  if (position.firstId != null && items.length > 0 && items[0].id === position.firstId) {
+  if (items.length > 0 && (items[0].id === position.firstId || items[0].id === position.after)) {
     await z.cursor.set('');
     return [];
   }
+  const page = Number(bundle.meta?.page ?? 0);
   const firstId = position.firstId ?? items[0]?.id;
   const next = options.next ?? items[items.length - 1]?.id;
-  await z.cursor.set(options.hasMore && firstId && next ? `${list}:${projectId}:${firstId}:${next}` : '');
+  await z.cursor.set(
+    options.hasMore && firstId && next
+      ? [list, projectId, String(page), firstId, next].map(encodeURIComponent).join(':')
+      : '',
+  );
   return items;
 };
 

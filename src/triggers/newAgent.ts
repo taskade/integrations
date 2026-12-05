@@ -17,7 +17,8 @@ const perform = async (z: ZObject, bundle: Bundle) => {
     params: { limit: String(PAGE_SIZE), page: '1' },
   });
   const data: ApiResponse = parseOk(z, response.json);
-  return (data.items ?? []).map((agent) => ({
+  // The API schema allows a null row. Skip it.
+  return (data.items ?? []).filter((agent) => agent != null).map((agent) => ({
     id: agent.id as string,
     name: (agent.name ?? '') as string,
     folderId: (agent.space_id ?? bundle.inputData.space_id) as string,
