@@ -47,7 +47,7 @@ Write actions change real data. **Create Task**, **Complete Task** and **Create 
 ## Connection requirements
 
 - The plugin needs outbound HTTPS access to `www.taskade.com`. It calls no other host.
-- It works on Dify Cloud and on self-hosted Dify 1.0.0 or later.
+- It works on Dify Cloud and on self-hosted Dify 1.14.0 or later. The plugin uses `dify_plugin` 0.11.1, and the compatibility table of that SDK gives Dify 1.14.0 as the minimum for SDK 0.8.1 and later.
 - The Taskade API allows 40 requests per 60 seconds for each IP address. If the API answers `429`, the tool error tells you how many seconds to wait.
 - A call times out after 30 seconds. **Prompt AI Agent** waits up to 110 seconds for the answer.
 
