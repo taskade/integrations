@@ -1,0 +1,62 @@
+name: Publish @taskade/mastra
+
+# Publishes packages/mastra-taskade to npm with a provenance statement.
+#
+# Release: bump "version" in packages/mastra-taskade/package.json, add the notes to
+# its CHANGELOG.md, merge, then push the tag mastra-taskade-v<version> (for example
+# mastra-taskade-v0.1.0) from master.
+#
+# npm auth, one of:
+#   A. Trusted publishing (preferred, no secret): on npmjs.com, package
+#      @taskade/mastra > Settings > Trusted Publisher > GitHub Actions,
+#      owner "taskade", repository "integrations", workflow "publish-mastra-taskade.yml".
+#      npm allows this only after the package exists, so the first release uses B.
+#   B. Token: a granular npm token with read and write access to @taskade/mastra,
+#      saved as the repository secret NPM_TOKEN. Delete the secret after A works.
+on:
+  push:
+    tags: ['mastra-taskade-v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm provenance and trusted publishing (OIDC)
+    defaults:
+      run:
+        working-directory: packages/mastra-taskade
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check that the tagged commit is on master
+        run: |
+          git fetch origin master
+          git merge-base --is-ancestor "${GITHUB_SHA}" origin/master
+      - uses: actions/setup-node@v4
+        with:
+          # Node 24 ships npm 11, which trusted publishing needs (npm >= 11.5.1).
+          node-version: 24
+          cache: npm
+          cache-dependency-path: packages/mastra-taskade/package-lock.json
+          registry-url: https://registry.npmjs.org
+      - name: Check that the tag matches the package version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "${GITHUB_REF_NAME}" != "mastra-taskade-v${version}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match package version ${version}"
+            exit 1
+          fi
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Publish with provenance
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

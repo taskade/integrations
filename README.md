@@ -63,6 +63,7 @@ The apps in this repository connect Taskade to automation platforms. An AI agent
   Set up Taskade for me. Read and follow https://www.taskade.com/SKILL.md
   ```
 
+- **Mastra.** [`packages/mastra-taskade`](packages/mastra-taskade) has `@taskade/mastra`, nine Mastra tools for TypeScript agents on the Action API v2: workspaces, projects, tasks and AI agents. It works with a personal access token on every plan. It is not on npm yet.
 - **Public repositories.** [`taskade/mcp`](https://github.com/taskade/mcp) has the agent plugin and the local MCP server ([`@taskade/mcp-server`](https://www.npmjs.com/package/@taskade/mcp-server) on npm), and [`taskade/skills`](https://github.com/taskade/skills) has agent skills that build Taskade apps, AI agents and automations.
 - **Developer docs.** [taskade.com/docs](https://www.taskade.com/docs) has the API reference, the webhook guide and the MCP guides. [`llms.txt`](https://www.taskade.com/docs/llms.txt) lists every docs page with one line each, and each page has a Markdown copy.
 

@@ -1,0 +1,97 @@
+export const DEFAULT_BASE_URL = 'https://www.taskade.com/api/v2';
+
+const DEFAULT_TIMEOUT_MS = 120_000;
+
+export interface TaskadeClientOptions {
+  /**
+   * A Taskade personal access token or OAuth 2.0 access token.
+   * Defaults to the `TASKADE_API_KEY` environment variable.
+   */
+  apiKey?: string;
+  /** Defaults to `https://www.taskade.com/api/v2`. */
+  baseUrl?: string;
+  /** Time limit for one request, in milliseconds. Defaults to 120000. */
+  timeoutMs?: number;
+  /** A custom `fetch`, for example for tests or a proxy. Defaults to `globalThis.fetch`. */
+  fetch?: typeof globalThis.fetch;
+}
+
+/** An error reply from the Taskade API. The message never contains the API key. */
+export class TaskadeApiError extends Error {
+  readonly operation: string;
+  readonly status: number;
+  readonly code: string;
+
+  constructor(operation: string, status: number, code: string, message: string) {
+    super(`Taskade API ${operation} failed with HTTP ${status} ${code}: ${message}`);
+    this.name = 'TaskadeApiError';
+    this.operation = operation;
+    this.status = status;
+    this.code = code;
+  }
+}
+
+export interface TaskadeClient {
+  /** Sends `POST <baseUrl>/<operation>` with a JSON body, and returns the JSON reply when it is `ok`. */
+  call<T>(operation: string, body: Record<string, unknown>): Promise<T>;
+}
+
+function readApiKey(options: TaskadeClientOptions): string {
+  const apiKey = options.apiKey ?? process.env.TASKADE_API_KEY;
+  if (!apiKey) {
+    throw new Error(
+      'Taskade API key is required. Pass { apiKey } or set the TASKADE_API_KEY environment variable. ' +
+        'Create a personal access token at https://www.taskade.com/settings/api.',
+    );
+  }
+  return apiKey;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+export function createTaskadeClient(options: TaskadeClientOptions = {}): TaskadeClient {
+  const baseUrl = (options.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, '');
+  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const fetchImpl = options.fetch ?? globalThis.fetch;
+  // Read the key on the first call, so that creating the tools does not need it.
+  let apiKey: string | undefined;
+
+  return {
+    async call<T>(operation: string, body: Record<string, unknown>): Promise<T> {
+      apiKey ??= readApiKey(options);
+
+      const response = await fetchImpl(`${baseUrl}/${operation}`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+
+      let data: unknown;
+      try {
+        data = await response.json();
+      } catch {
+        data = undefined;
+      }
+
+      if (!response.ok || !isRecord(data) || data.ok !== true) {
+        const error = isRecord(data) ? data : {};
+        const code = typeof error.code === 'string' ? error.code : 'ERROR';
+        let message = typeof error.message === 'string' ? error.message : 'no message';
+        const retryAfter = response.headers.get('retry-after');
+        if (response.status === 429 && retryAfter) {
+          message += ` Retry after ${retryAfter} seconds.`;
+        }
+        throw new TaskadeApiError(operation, response.status, code, message);
+      }
+
+      return data as T;
+    },
+  };
+}

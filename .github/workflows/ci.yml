@@ -43,3 +43,21 @@ jobs:
         env:
           npm_config_ignore_scripts: 'true'
         run: npm run scan
+
+  mastra-taskade:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/mastra-taskade
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: packages/mastra-taskade/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
