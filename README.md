@@ -21,8 +21,9 @@ Triggers on the public webhook API need a Taskade Pro plan or higher. Actions th
 | Platform | Where to get it | Status |
 |---|---|---|
 | Zapier | [Taskade on Zapier](https://zapier.com/apps/taskade/integrations) | Live. The public version is 1.4.0. A maintainer deploys each version by hand, so the live app can lag this source. Source in [`src/`](src). |
-| n8n | [`n8n-nodes-taskade` on npm](https://www.npmjs.com/package/n8n-nodes-taskade) | On npm, published from GitHub Actions with npm provenance. Self-hosted n8n installs it as a community node. Not verified by n8n yet: see [#17](https://github.com/taskade/integrations/issues/17). Source in [`packages/n8n-nodes-taskade`](packages/n8n-nodes-taskade). |
+| n8n | [`n8n-nodes-taskade` on npm](https://www.npmjs.com/package/n8n-nodes-taskade) | On npm, published from GitHub Actions with npm provenance. Self-hosted n8n installs it as a community node. Not verified by n8n yet: see [#17](https://github.com/taskade/integrations/issues/17). The source moves to its own repository, [taskade/n8n-nodes-taskade](https://github.com/taskade/n8n-nodes-taskade), where version 1.0.3 and later versions publish. Until then, the source is in [`packages/n8n-nodes-taskade`](packages/n8n-nodes-taskade). |
 | Make | Not listed on Make yet | Source in [`packages/make-app-taskade`](packages/make-app-taskade), checked in CI. Not submitted yet: see [`SUBMISSION.md`](packages/make-app-taskade/SUBMISSION.md) and [#33](https://github.com/taskade/integrations/issues/33). |
+| Dify | [Taskade on the Dify Marketplace](https://marketplace.dify.ai/plugin/taskade/taskade) | Live. Dify listed version 0.1.0 on 2026-12-07, after the merge of [langgenius/dify-plugins#4132](https://github.com/langgenius/dify-plugins/pull/4132). A tool plugin for Dify agents, chatflows and workflows. Source in [`packages/dify-plugin-taskade`](packages/dify-plugin-taskade), checked in CI. |
 
 Two more platforms keep their own Taskade apps in their own repositories: [Taskade on Activepieces](https://www.activepieces.com/pieces/taskade) and [Taskade on Pipedream](https://pipedream.com/apps/taskade).
 
@@ -63,6 +64,7 @@ The apps in this repository connect Taskade to automation platforms. An AI agent
   Set up Taskade for me. Read and follow https://www.taskade.com/SKILL.md
   ```
 
+- **LangChain and LangGraph (Python).** [`packages/langchain-taskade`](packages/langchain-taskade) holds `langchain-taskade`, a LangChain toolkit on the Action API v2. An agent can list workspaces, projects, tasks and AI agents, read a project as Markdown, add and complete tasks, and prompt an AI agent. The first release on PyPI follows the merge of this package.
 - **Mastra.** [`packages/mastra-taskade`](packages/mastra-taskade) has `@taskade/mastra`, nine Mastra tools for TypeScript agents on the Action API v2: workspaces, projects, tasks and AI agents. It works with a personal access token on every plan. Its `taskadePromptAgent` tool uses AI credits, and the Free plan has no monthly AI credits. It is not on npm yet.
 - **Public repositories.** [`taskade/mcp`](https://github.com/taskade/mcp) has the agent plugin and the local MCP server ([`@taskade/mcp-server`](https://www.npmjs.com/package/@taskade/mcp-server) on npm), and [`taskade/skills`](https://github.com/taskade/skills) has agent skills that build Taskade apps, AI agents and automations.
 - **Developer docs.** [taskade.com/docs](https://www.taskade.com/docs) has the API reference, the webhook guide and the MCP guides. [`llms.txt`](https://www.taskade.com/docs/llms.txt) lists every docs page with one line each, and each page has a Markdown copy.
@@ -77,6 +79,18 @@ Two surfaces reach the app itself:
 - **Hosted MCP server.** An MCP client reads and edits the app source with `inspect_space` and `write_file`, and asks Taskade EVE to build or change an app. The user approves each Taskade EVE request in Taskade. Refer to the [hosted MCP guide](https://www.taskade.com/docs/mcp/hosted-mcp).
 
 The Zapier app, the n8n node and the Make app have no step that builds an app or edits its source.
+
+## Also available on
+
+These platforms list Taskade in their own catalogs. Except for Dify, the code of each listing lives in the repository of that platform, not here.
+
+| Platform | Listing | What it does |
+|---|---|---|
+| Dify | [Taskade on the Dify Marketplace](https://marketplace.dify.ai/plugin/taskade/taskade) | A tool plugin that reads and writes workspaces, projects and tasks, and prompts AI agents, with a personal access token. |
+| Apprise | [Taskade service page](https://appriseit.com/services/taskade/) | Sends each Apprise notification to Taskade projects as a task, through a `taskade://` URL. It ships in Apprise 2.4.0 and later. |
+| OOMOL | [Taskade on OOMOL](https://oomol.com/integrations/taskade/) | An Open Connector provider that gives AI agents 10 Taskade actions, with a personal access token. |
+| One | [Taskade on One](https://www.withone.ai/knowledge/taskade) | Connects AI agents to the Taskade REST API v1. Run `one add taskade` to add it. |
+| MCPSvr | [Taskade entry in the MCPSvr directory](https://github.com/nanbingxyz/mcpsvr/blob/main/servers/taskade.json) | A directory entry for the local MCP server, [`@taskade/mcp-server`](https://www.npmjs.com/package/@taskade/mcp-server). |
 
 ## Recipes
 
@@ -108,6 +122,7 @@ src/                            the Zapier app (TypeScript)
   test/                         Jest tests
 packages/n8n-nodes-taskade/     the n8n node and the n8n trigger
 packages/make-app-taskade/      the Make app
+packages/langchain-taskade/     the LangChain toolkit (Python)
 packages/mastra-taskade/        @taskade/mastra, the Mastra tools
 ```
 
