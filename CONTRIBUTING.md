@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for your help with the Taskade integrations. This repository holds three apps on the public Taskade API:
+Thank you for your help with the Taskade integrations. This repository holds these apps on the public Taskade API:
 
 | App | Folder | Language and package manager |
 |---|---|---|
