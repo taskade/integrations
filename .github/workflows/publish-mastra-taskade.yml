@@ -1,0 +1,100 @@
+name: Publish @taskade/mastra
+
+# Publishes packages/mastra-taskade to npm with a provenance statement.
+#
+# Release: bump "version" in packages/mastra-taskade/package.json, add the notes to
+# its CHANGELOG.md, merge, then push the tag mastra-taskade-v<version> (for example
+# mastra-taskade-v0.1.0) from master.
+#
+# npm auth, one of:
+#   A. Trusted publishing (preferred, no secret): on npmjs.com, package
+#      @taskade/mastra > Settings > Trusted Publisher > GitHub Actions,
+#      owner "taskade", repository "integrations", workflow "publish-mastra-taskade.yml",
+#      environment "npm". npm allows this only after the package exists, so the first
+#      release uses B.
+#   B. Token: a granular npm token with read and write access to @taskade/mastra,
+#      saved as a secret NPM_TOKEN of the environment "npm". Delete the secret after A works.
+#
+# Repository settings, one time: give the environment "npm" a required reviewer and a
+# deployment tag rule "mastra-taskade-v*", and limit the creation of mastra-taskade-v*
+# tags to maintainers with a tag ruleset.
+#
+# Every action is pinned to a full commit SHA. The comment names its version.
+on:
+  push:
+    tags: ['mastra-taskade-v*.*.*']
+
+# Two jobs, so that the dev dependencies never run in the job that can get an npm token:
+#   build    contents: read     checks the tag, installs, lints, tests, builds, and packs the tarball
+#   publish  id-token: write    publishes only that tarball, with no checkout and no install
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: packages/mastra-taskade
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check that the tagged commit is on master
+        run: |
+          git fetch origin master
+          git merge-base --is-ancestor "${GITHUB_SHA}" origin/master
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: packages/mastra-taskade/package-lock.json
+      - name: Check that the tag matches the package version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "${GITHUB_REF_NAME}" != "mastra-taskade-v${version}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match package version ${version}"
+            exit 1
+          fi
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm pack --ignore-scripts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tarball
+          path: packages/mastra-taskade/*.tgz
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      id-token: write # npm provenance and trusted publishing (OIDC)
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # Node 24 ships npm 11, which trusted publishing needs (npm >= 11.5.1).
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tarball
+          path: dist/
+      - name: Publish the tarball with provenance
+        run: |
+          set -- dist/*.tgz
+          if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
+            echo "Expected one tarball in dist/, found: $*"
+            exit 1
+          fi
+          npm publish "$1" --provenance --access public --ignore-scripts
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

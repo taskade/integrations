@@ -64,3 +64,32 @@ jobs:
       - run: ruff format --check .
       - run: mypy langchain_taskade tests
       - run: pytest
+
+  mastra-taskade:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/mastra-taskade
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: packages/mastra-taskade/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Type check and test against the lowest versions of the peer ranges
+        run: |
+          core=$(node -p "require('./package.json').peerDependencies['@mastra/core'].match(/>=(\\d+\\.\\d+\\.\\d+)/)[1]")
+          for zod in $(node -p "require('./package.json').peerDependencies.zod.match(/\\d+\\.\\d+\\.\\d+/g).join(' ')"); do
+            echo "@mastra/core@${core} zod@${zod}"
+            npm install --no-save --ignore-scripts "@mastra/core@${core}" "zod@${zod}"
+            npm run typecheck
+            npm test
+          done

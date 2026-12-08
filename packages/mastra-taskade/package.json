@@ -1,0 +1,76 @@
+{
+  "name": "@taskade/mastra",
+  "version": "0.1.0",
+  "description": "Taskade tools for Mastra agents: workspaces, projects, tasks and AI agents on the Taskade Action API v2",
+  "keywords": [
+    "mastra",
+    "taskade",
+    "tools",
+    "ai-agent",
+    "tasks",
+    "projects",
+    "project-management"
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "Taskade",
+    "email": "support@taskade.com"
+  },
+  "homepage": "https://github.com/taskade/integrations/tree/master/packages/mastra-taskade#readme",
+  "bugs": {
+    "url": "https://github.com/taskade/integrations/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/taskade/integrations.git",
+    "directory": "packages/mastra-taskade"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build": "tsup",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@mastra/core": ">=1.79.0 <2.0.0",
+    "zod": "^3.25.1 || ^4.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@mastra/core": "1.87.0",
+    "@types/node": "22.18.0",
+    "eslint": "10.16.0",
+    "tsup": "8.5.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "4.1.12",
+    "zod": "4.6.7"
+  }
+}
