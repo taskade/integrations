@@ -12,7 +12,7 @@ The tools work with a personal access token on every Taskade plan. `taskadePromp
 npm install @taskade/mastra @mastra/core zod
 ```
 
-The package needs Node.js 22.13 or later, `@mastra/core` 1.x and `zod` 3.25 or 4.
+The package needs Node.js 22.13 or later, `@mastra/core` 1.79 or a later 1.x, and `zod` 3.25.1 or later, or `zod` 4.
 
 ## Set the API key
 
@@ -143,7 +143,7 @@ npm test
 npm run build
 ```
 
-The tests mock `fetch` and send no network request. One test runs a Mastra agent with a scripted model that calls `taskadeListWorkspaces`. The `mastra-taskade` job in [`ci.yml`](https://github.com/taskade/integrations/blob/master/.github/workflows/ci.yml) runs the same steps.
+The tests mock `fetch` and send no network request. One test runs a Mastra agent with a scripted model that calls `taskadeListWorkspaces`. The `mastra-taskade` job in [`ci.yml`](https://github.com/taskade/integrations/blob/master/.github/workflows/ci.yml) runs the same steps, then the type check and the tests again with the lowest `@mastra/core` and `zod` versions of the peer ranges.
 
 To release, a maintainer bumps `version` in `package.json`, adds the notes to `CHANGELOG.md`, merges, then pushes the tag `mastra-taskade-v<version>` from `master`. [`publish-mastra-taskade.yml`](https://github.com/taskade/integrations/blob/master/.github/workflows/publish-mastra-taskade.yml) checks that the tag matches the version and is on `master`, then tests, builds and packs the package in a job with no publish rights. A second job publishes only that tarball to npm with provenance.
 
