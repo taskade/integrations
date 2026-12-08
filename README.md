@@ -79,7 +79,7 @@ The Zapier app, the n8n node and the Make app have no step that builds an app or
 
 ## Also available on
 
-These platforms list Taskade in their own catalogs. The code of each listing lives in the repository of that platform, not here.
+These platforms list Taskade in their own catalogs. Except for Dify, the code of each listing lives in the repository of that platform, not here.
 
 | Platform | Listing | What it does |
 |---|---|---|
