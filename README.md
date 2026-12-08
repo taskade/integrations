@@ -77,6 +77,18 @@ Two surfaces reach the app itself:
 
 The Zapier app, the n8n node and the Make app have no step that builds an app or edits its source.
 
+## Also available on
+
+These platforms list Taskade in their own catalogs. Except for Dify, the code of each listing lives in the repository of that platform, not here.
+
+| Platform | Listing | What it does |
+|---|---|---|
+| Dify | [Taskade on the Dify Marketplace](https://marketplace.dify.ai/plugin/taskade/taskade) | A tool plugin that reads and writes workspaces, projects and tasks, and prompts AI agents, with a personal access token. |
+| Apprise | [Taskade service page](https://appriseit.com/services/taskade/) | Sends each Apprise notification to Taskade projects as a task, through a `taskade://` URL. It ships in Apprise 2.4.0 and later. |
+| OOMOL | [Taskade on OOMOL](https://oomol.com/integrations/taskade/) | An Open Connector provider that gives AI agents 10 Taskade actions, with a personal access token. |
+| One | [Taskade on One](https://www.withone.ai/knowledge/taskade) | Connects AI agents to the Taskade REST API v1. Run `one add taskade` to add it. |
+| MCPSvr | [Taskade entry in the MCPSvr directory](https://github.com/nanbingxyz/mcpsvr/blob/main/servers/taskade.json) | A directory entry for the local MCP server, [`@taskade/mcp-server`](https://www.npmjs.com/package/@taskade/mcp-server). |
+
 ## Recipes
 
 Step-by-step recipes connect Taskade with Make, n8n, Square and other apps that have an API key. They use a Taskade automation and the Public Action API v2. Start at the [recipes index](recipes/README.md).
