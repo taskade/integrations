@@ -1,0 +1,15 @@
+identity:
+  name: list_workspaces
+  author: taskade
+  label:
+    en_US: List Workspaces
+    zh_Hans: 列出工作区
+description:
+  human:
+    en_US: List the Taskade workspaces and folders that you can access, with the IDs that the other Taskade tools need.
+    zh_Hans: 列出你可以访问的 Taskade 工作区和文件夹，以及其他 Taskade 工具需要的 ID。
+  llm: List the Taskade workspaces and folders that the user can access. Returns the id and name of each one. Call this first to get the space_id that List Projects, Create Project, List AI Agents and Prompt AI Agent need.
+parameters: []
+extra:
+  python:
+    source: tools/list_workspaces.py

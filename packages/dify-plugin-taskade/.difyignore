@@ -1,0 +1,14 @@
+# Files that the plugin package leaves out. Only runtime files go into the .difypkg.
+tests/
+pyproject.toml
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.DS_Store
+*.difypkg
+.difyignore
+.gitignore

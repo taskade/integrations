@@ -1,0 +1,37 @@
+identity:
+  name: complete_task
+  author: taskade
+  label:
+    en_US: Complete Task
+    zh_Hans: 完成任务
+description:
+  human:
+    en_US: Mark a task in a Taskade project as complete. A repeating task moves to its next due date instead.
+    zh_Hans: 将 Taskade 项目中的任务标记为已完成。重复任务会改为移到下一个截止日期。
+  llm: Mark a task in a Taskade project as complete. A repeating task moves to its next due date instead, and the reply sets recurred to true.
+parameters:
+  - name: project_id
+    type: string
+    required: true
+    label:
+      en_US: Project ID
+      zh_Hans: 项目 ID
+    human_description:
+      en_US: The ID of the project that holds the task.
+      zh_Hans: 任务所在项目的 ID。
+    llm_description: The ID of the project that holds the task, from List Projects.
+    form: llm
+  - name: task_id
+    type: string
+    required: true
+    label:
+      en_US: Task ID
+      zh_Hans: 任务 ID
+    human_description:
+      en_US: The ID of the task, from List Tasks.
+      zh_Hans: 任务的 ID，可通过“列出任务”获取。
+    llm_description: The task ID, from List Tasks.
+    form: llm
+extra:
+  python:
+    source: tools/complete_task.py

@@ -1,0 +1,48 @@
+identity:
+  name: prompt_agent
+  author: taskade
+  label:
+    en_US: Prompt AI Agent
+    zh_Hans: 向 AI 智能体提问
+description:
+  human:
+    en_US: Send a message to a Taskade AI agent and get its answer. Each prompt uses Taskade AI credits.
+    zh_Hans: 向 Taskade AI 智能体发送消息并获取回答。每次提问都会消耗 Taskade AI 积分。
+  llm: Send a message to a Taskade AI agent and return its answer as text. The agent answers with its own knowledge and tools in Taskade. Each prompt uses the user's Taskade AI credits, so call it only when the user asks for this agent.
+parameters:
+  - name: space_id
+    type: string
+    required: true
+    label:
+      en_US: Workspace or folder ID
+      zh_Hans: 工作区或文件夹 ID
+    human_description:
+      en_US: The ID of the workspace or folder that holds the agent.
+      zh_Hans: 智能体所在工作区或文件夹的 ID。
+    llm_description: The ID of the workspace or folder that holds the agent, the same space_id that you gave to List AI Agents.
+    form: llm
+  - name: agent_id
+    type: string
+    required: true
+    label:
+      en_US: AI agent ID
+      zh_Hans: AI 智能体 ID
+    human_description:
+      en_US: The ID of the AI agent, from List AI Agents.
+      zh_Hans: AI 智能体的 ID，可通过“列出 AI 智能体”获取。
+    llm_description: The AI agent ID, from List AI Agents.
+    form: llm
+  - name: prompt
+    type: string
+    required: true
+    label:
+      en_US: Message
+      zh_Hans: 消息
+    human_description:
+      en_US: The message to send to the AI agent.
+      zh_Hans: 发送给 AI 智能体的消息。
+    llm_description: The message to send to the AI agent.
+    form: llm
+extra:
+  python:
+    source: tools/prompt_agent.py

@@ -1,0 +1,22 @@
+[project]
+name = "dify-plugin-taskade"
+version = "0.1.0"
+description = "The Taskade tool plugin for Dify"
+requires-python = ">=3.12"
+dependencies = [
+    "dify_plugin==0.11.1",
+    "requests==2.34.2",
+]
+
+[dependency-groups]
+test = ["pytest>=8,<10", "pytest-socket>=0.7,<1", "ruff>=0.8"]
+
+[tool.pytest.ini_options]
+# Block the network: a request that a test forgets to mock fails.
+addopts = "--disable-socket --allow-unix-socket"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
