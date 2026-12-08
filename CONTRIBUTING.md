@@ -1,12 +1,13 @@
 # Contributing
 
-Thank you for your help with the Taskade integrations. This repository holds three apps on the public Taskade API:
+Thank you for your help with the Taskade integrations. This repository holds these apps on the public Taskade API:
 
 | App | Folder | Language and package manager |
 |---|---|---|
 | Zapier | [`src/`](src) | TypeScript, Yarn 1 (`yarn.lock`) |
 | n8n | [`packages/n8n-nodes-taskade`](packages/n8n-nodes-taskade) | TypeScript, npm (`package-lock.json`) |
 | Make | [`packages/make-app-taskade`](packages/make-app-taskade) | Make Apps Editor files (`.iml.jsonc`), no dependencies |
+| Dify | [`packages/dify-plugin-taskade`](packages/dify-plugin-taskade) | Python 3.12, `requirements.txt` |
 
 New here? Read [Build a trigger and an action](docs/build-a-trigger-and-an-action.md) first. It walks through one trigger and one action, file by file.
 
@@ -105,6 +106,20 @@ node packages/make-app-taskade/test/validate.mjs
 ```
 
 The script compares every request of the app with the live Public API v2 spec. The [package README](packages/make-app-taskade/README.md) explains the layout and each check.
+
+### The Dify plugin
+
+Run these commands in the package folder. They are the same steps as [`.github/workflows/dify-plugin.yml`](.github/workflows/dify-plugin.yml). You need Python 3.12 or later.
+
+```bash
+cd packages/dify-plugin-taskade
+python -m pip install -r requirements.txt pytest pytest-socket ruff
+ruff check .
+ruff format --check .
+python -m pytest -q    # offline: requests are mocked, and pytest-socket blocks the network
+```
+
+To build the `.difypkg` file, install the Dify plugin CLI from the [dify-plugin-daemon releases](https://github.com/langgenius/dify-plugin-daemon/releases), then run `dify plugin package ./dify-plugin-taskade` in `packages/`. The `.difyignore` file keeps the tests out of the package. The [package README](packages/dify-plugin-taskade/README.md) lists the tools and the setup in Dify.
 
 ## Rules
 

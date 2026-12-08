@@ -1,0 +1,69 @@
+identity:
+  name: create_project
+  author: taskade
+  label:
+    en_US: Create Project from Markdown
+    zh_Hans: 从 Markdown 创建项目
+description:
+  human:
+    en_US: Create a Taskade project from Markdown in a workspace or folder.
+    zh_Hans: 在工作区或文件夹中从 Markdown 创建 Taskade 项目。
+  llm: Create a new Taskade project from Markdown in a workspace or folder. Start the Markdown with a level 1 heading. The heading becomes the project name, and the list items below it become tasks. Returns the id of the new project.
+parameters:
+  - name: space_id
+    type: string
+    required: true
+    label:
+      en_US: Workspace or folder ID
+      zh_Hans: 工作区或文件夹 ID
+    human_description:
+      en_US: The ID of the workspace or folder, from List Workspaces.
+      zh_Hans: 工作区或文件夹的 ID，可通过“列出工作区”获取。
+    llm_description: The workspace or folder ID, from List Workspaces.
+    form: llm
+  - name: content
+    type: string
+    required: true
+    label:
+      en_US: Markdown
+      zh_Hans: Markdown
+    human_description:
+      en_US: The project content in Markdown. Start with a heading for the project name.
+      zh_Hans: Markdown 格式的项目内容。以标题开头作为项目名称。
+    llm_description: The project content in Markdown. Start with a level 1 heading that names the project, then list the tasks.
+    form: llm
+  - name: view
+    type: select
+    required: false
+    label:
+      en_US: View
+      zh_Hans: 视图
+    human_description:
+      en_US: Optional. The view that the project opens in. The default is List.
+      zh_Hans: 可选。项目打开时的视图，默认为列表。
+    llm_description: Optional. The view that the project opens in. Leave it out for list.
+    form: llm
+    options:
+      - value: list
+        label:
+          en_US: List
+          zh_Hans: 列表
+      - value: table
+        label:
+          en_US: Table
+          zh_Hans: 表格
+      - value: board
+        label:
+          en_US: Board
+          zh_Hans: 看板
+      - value: calendar
+        label:
+          en_US: Calendar
+          zh_Hans: 日历
+      - value: mindmap
+        label:
+          en_US: Mind map
+          zh_Hans: 思维导图
+extra:
+  python:
+    source: tools/create_project.py

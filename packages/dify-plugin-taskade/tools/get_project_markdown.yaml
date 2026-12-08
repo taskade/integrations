@@ -1,0 +1,26 @@
+identity:
+  name: get_project_markdown
+  author: taskade
+  label:
+    en_US: Get Project as Markdown
+    zh_Hans: 以 Markdown 获取项目
+description:
+  human:
+    en_US: Read a whole Taskade project as Markdown.
+    zh_Hans: 以 Markdown 格式读取整个 Taskade 项目。
+  llm: Read a whole Taskade project as Markdown, the same text as Export as Markdown in the Taskade app. Use it to read, summarize or answer questions about a project.
+parameters:
+  - name: project_id
+    type: string
+    required: true
+    label:
+      en_US: Project ID
+      zh_Hans: 项目 ID
+    human_description:
+      en_US: The ID of the project, from List Projects.
+      zh_Hans: 项目的 ID，可通过“列出项目”获取。
+    llm_description: The project ID, from List Projects.
+    form: llm
+extra:
+  python:
+    source: tools/get_project_markdown.py
