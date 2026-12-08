@@ -30,7 +30,7 @@ Each tool calls the [Taskade Action API v2](https://www.taskade.com/docs) at `ht
 
 1. Sign in to [Taskade](https://www.taskade.com). If you do not have an account, create one. API calls work on every Taskade plan.
 2. Open [Settings > API](https://www.taskade.com/settings/api) and create a personal access token. The token starts with `tskdp_`.
-3. In Dify, install the Taskade plugin from the Marketplace.
+3. In Dify, install the Taskade plugin from the [Dify Marketplace](https://marketplace.dify.ai/plugin/taskade/taskade).
 4. Open **Tools > Taskade > Authorize**, and paste the token. The plugin checks the token with one read-only call that lists your workspaces.
 
 The token can do what your Taskade account can do in each workspace. To stop the access, delete the token in Taskade under Settings > API.
@@ -58,6 +58,7 @@ An API error comes back as a tool error that names the operation, the HTTP statu
 ## Links
 
 - Taskade: https://www.taskade.com
+- Dify Marketplace page: https://marketplace.dify.ai/plugin/taskade/taskade
 - API docs: https://www.taskade.com/docs
 - OpenAPI spec of the Action API v2: https://www.taskade.com/api/documentation/v2/json
 - Hosted MCP server: https://www.taskade.com/mcp
