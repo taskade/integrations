@@ -139,7 +139,7 @@ To build the `.difypkg` file, install the Dify plugin CLI from the [dify-plugin-
 3. Run the commands for the app that you changed (refer to [Set up](#set-up)).
 4. Open a pull request. Say what changed, why, and which commands you ran.
 
-CI runs on every pull request. The `CI` workflow builds, lints and tests the Zapier app and the n8n node. The `Make app` workflow runs when a pull request changes `packages/make-app-taskade/`.
+CI runs on every pull request. The `CI` workflow builds, lints and tests the Zapier app, the n8n node and the LangChain toolkit. The `Make app` workflow runs when a pull request changes `packages/make-app-taskade/`. The `Dify plugin` workflow runs when a pull request changes `packages/dify-plugin-taskade/`.
 
 ## How a merged change reaches users
 
@@ -150,7 +150,7 @@ A merge to `master` does not change any live integration. Each platform has its 
 | Zapier | A maintainer bumps `version` in `package.json`, adds the notes to `CHANGELOG.md`, runs `zapier-platform push`, tests the new version in a Zap, then runs `zapier-platform promote` and `zapier-platform migrate`. The steps are in the [README](README.md#release). No workflow deploys to Zapier. | Maintainer, by hand |
 | n8n | A maintainer bumps `version` in `packages/n8n-nodes-taskade/package.json`, merges it, then pushes the tag `n8n-v<version>` from `master`. [`publish-n8n.yml`](.github/workflows/publish-n8n.yml) checks that the tag matches the version and is on `master`, tests, builds, scans, and publishes to npm with provenance. n8n verification of the node is tracked in [#17](https://github.com/taskade/integrations/issues/17). | Maintainer, with a tag |
 | Make | CI checks the app on each pull request and on `master`. A maintainer deploys it to Make and submits it for the Make review with the steps in [`SUBMISSION.md`](packages/make-app-taskade/SUBMISSION.md). It is not submitted yet: refer to [#33](https://github.com/taskade/integrations/issues/33). | Maintainer, by hand |
-| LangChain | A maintainer bumps `version` in `packages/langchain-taskade/pyproject.toml`, merges it, then pushes the tag `langchain-taskade-v<version>` from `master`. [`publish-langchain-taskade.yml`](.github/workflows/publish-langchain-taskade.yml) checks that the tag matches the version and is on `master`, tests, builds, and publishes to PyPI through trusted publishing. It is not on PyPI yet. | Maintainer, with a tag |
+| LangChain | A maintainer bumps `version` in `packages/langchain-taskade/pyproject.toml`, merges it, then pushes the tag `langchain-taskade-v<version>` from `master`. [`publish-langchain-taskade.yml`](.github/workflows/publish-langchain-taskade.yml) checks that the tag matches the version and is on `master`, tests, builds, and publishes to PyPI through trusted publishing. The first release follows the merge of this package. | Maintainer, with a tag |
 
 ## Questions and security
 

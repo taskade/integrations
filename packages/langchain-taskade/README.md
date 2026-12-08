@@ -6,7 +6,7 @@ The tools call the public [Taskade Action API v2](https://www.taskade.com/docs) 
 
 ## Install
 
-The package is not on PyPI yet. Install it from a clone of this repository:
+The first release on PyPI follows the merge of this package. After that release, `pip install langchain-taskade` installs it. You can also install it from a clone of this repository:
 
 ```bash
 git clone https://github.com/taskade/integrations.git
