@@ -66,6 +66,7 @@ The apps in this repository connect Taskade to automation platforms. An AI agent
 
 - **LangChain and LangGraph (Python).** [`packages/langchain-taskade`](packages/langchain-taskade) holds `langchain-taskade`, a LangChain toolkit on the Action API v2. An agent can list workspaces, projects, tasks and AI agents, read a project as Markdown, add and complete tasks, and prompt an AI agent. The first release on PyPI follows the merge of this package.
 - **Mastra.** [`packages/mastra-taskade`](packages/mastra-taskade) has `@taskade/mastra`, nine Mastra tools for TypeScript agents on the Action API v2: workspaces, projects, tasks and AI agents. It works with a personal access token on every plan. Its `taskadePromptAgent` tool uses AI credits, and the Free plan has no monthly AI credits. It is not on npm yet.
+- **Hermes Agent.** [`packages/hermes-plugin-taskade`](packages/hermes-plugin-taskade) connects Hermes Agent to the hosted Taskade MCP server, with a personal access token or OAuth. It needs a workspace on a paid plan. It is not in the Hermes plugin catalog yet.
 - **Public repositories.** [`taskade/mcp`](https://github.com/taskade/mcp) has the agent plugin and the local MCP server ([`@taskade/mcp-server`](https://www.npmjs.com/package/@taskade/mcp-server) on npm), and [`taskade/skills`](https://github.com/taskade/skills) has agent skills that build Taskade apps, AI agents and automations.
 - **Developer docs.** [taskade.com/docs](https://www.taskade.com/docs) has the API reference, the webhook guide and the MCP guides. [`llms.txt`](https://www.taskade.com/docs/llms.txt) lists every docs page with one line each, and each page has a Markdown copy.
 
@@ -125,6 +126,7 @@ packages/n8n-nodes-taskade/     the n8n node and the n8n trigger
 packages/make-app-taskade/      the Make app
 packages/langchain-taskade/     the LangChain toolkit (Python)
 packages/mastra-taskade/        @taskade/mastra, the Mastra tools
+packages/hermes-plugin-taskade/ the Hermes Agent plugin for the hosted MCP server
 ```
 
 ## Add a trigger or an action
