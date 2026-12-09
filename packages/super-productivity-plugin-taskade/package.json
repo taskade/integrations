@@ -1,0 +1,38 @@
+{
+  "name": "super-productivity-plugin-taskade",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Taskade issue provider plugin for Super Productivity: imports the tasks of one Taskade project",
+  "license": "MIT",
+  "author": "Taskade",
+  "homepage": "https://github.com/taskade/integrations/tree/master/packages/super-productivity-plugin-taskade#readme",
+  "bugs": {
+    "url": "https://github.com/taskade/integrations/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/taskade/integrations.git",
+    "directory": "packages/super-productivity-plugin-taskade"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@super-productivity/plugin-api": "20.3.2",
+    "@types/node": "22.18.0",
+    "esbuild": "0.28.2",
+    "eslint": "10.16.0",
+    "fflate": "0.8.4",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "4.1.12"
+  }
+}
