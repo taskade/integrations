@@ -10,7 +10,7 @@ This folder is a plain Node.js project with no runtime dependencies. It runs on 
 ## Requirements and plan limits
 
 - **Node.js 20 or later.** No `npm install` step is needed.
-- **Taskade Pro plan or higher for `trigger.mjs`.** Per the [Taskade webhooks guide](https://www.taskade.com/docs/guides/webhooks), the signed webhook API (`POST /api/v2/webhooks`) requires a Taskade Pro plan or higher (on Free plans, the API answers HTTP `402`) and only delivers events to an **HTTPS** target URL.
+- **Taskade Pro plan or higher for `trigger.mjs`.** Per the [Taskade webhooks guide](https://www.taskade.com/docs/guides/webhooks), the signed webhook API (`POST /api/v2/webhooks`) requires a Taskade Pro plan or higher (on Free and Starter plans, the API answers HTTP `402`) and only delivers events to an **HTTPS** target URL.
 - `action.mjs` works on any plan with a personal access token.
 
 ## Steps
@@ -19,7 +19,8 @@ This folder is a plain Node.js project with no runtime dependencies. It runs on 
 
 1. In Taskade, open [**Settings > API**](https://www.taskade.com/settings/api) and create a personal access token (`tskdp_...`).
 2. Open a test project in Taskade and copy the project ID from its URL (`https://www.taskade.com/d/<PROJECT_ID>`).
-3. Copy `.env.example` to `.env` in this folder and fill in `TASKADE_TOKEN` and `PROJECT_ID`:
+3. For `trigger.mjs`, make sure that the email of your Taskade account is verified. Webhook registration answers HTTP `403` until it is.
+4. Copy `.env.example` to `.env` in this folder and fill in `TASKADE_TOKEN` and `PROJECT_ID`:
 
 ```bash
 cp .env.example .env
@@ -55,7 +56,7 @@ Start the receiver in one terminal:
 node trigger.mjs
 ```
 
-Now trigger the subscribed event in Taskade — for example, create a task with `node action.mjs "Follow up with the client"` and add a comment to that task in Taskade (when `WEBHOOK_EVENT=comment.created`). Taskade sends a signed `POST` to your HTTPS URL, `trigger.mjs` verifies `X-Taskade-Signature-V2` and `X-Taskade-Timestamp` (rejecting signatures older than 5 minutes), and prints the JSON delivery payload.
+Now trigger the subscribed event in Taskade. For example, create a task with `node action.mjs "Follow up with the client"` and add a comment to that task in Taskade (when `WEBHOOK_EVENT=comment.created`). Taskade sends a signed `POST` to your HTTPS URL, `trigger.mjs` verifies `X-Taskade-Signature-V2` and `X-Taskade-Timestamp` (rejecting signatures older than 5 minutes), and prints the JSON delivery payload.
 
 Press `Ctrl+C` when finished; `trigger.mjs` deletes the webhook registration with `DELETE /api/v2/webhooks/{id}` before exiting.
 

@@ -5,8 +5,8 @@ export const TASKADE_API_V1_BASE = 'https://www.taskade.com/api/v1';
 
 /**
  * Loads KEY=VALUE lines from `.env` in this folder when variables are not already set in
- * `process.env`, so `node action.mjs` and `node --env-file=.env action.mjs` both work on
- * Node.js 20+.
+ * `process.env`. `node action.mjs` works on Node.js 20+, and `node --env-file=.env action.mjs`
+ * works on Node.js 20.6+.
  */
 export function loadDotEnv(envUrl = new URL('./.env', import.meta.url), env = process.env) {
   if (!existsSync(envUrl)) {

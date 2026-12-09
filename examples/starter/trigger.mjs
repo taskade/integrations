@@ -131,7 +131,8 @@ function readRawBody(req) {
 /**
  * Creates a local HTTP server that verifies `X-Taskade-Signature-V2` and
  * `X-Taskade-Timestamp` on incoming `POST` deliveries and passes each parsed JSON
- * payload to `onDelivery`.
+ * payload to `onDelivery`. `secret` can be a function, so the server can listen before the
+ * webhook registration returns the signing secret.
  */
 export function createDeliveryServer({
   secret,
@@ -160,8 +161,9 @@ export function createDeliveryServer({
     const signature = req.headers['x-taskade-signature-v2'];
     const timestamp = req.headers['x-taskade-timestamp'];
     const currentSeconds = nowSeconds ? nowSeconds() : Math.floor(Date.now() / 1000);
+    const currentSecret = typeof secret === 'function' ? secret() : secret;
 
-    if (!isValidSignature(secret, rawBody, timestamp, signature, currentSeconds)) {
+    if (!isValidSignature(currentSecret, rawBody, timestamp, signature, currentSeconds)) {
       sendJson(401, { ok: false, message: 'Invalid signature' });
       return;
     }
@@ -186,13 +188,21 @@ async function main() {
   const event = process.env.WEBHOOK_EVENT?.trim() || 'comment.created';
   const port = Number(process.env.PORT || 3000);
 
-  const registration = await registerWebhook({ token, targetUrl, event });
-  const server = createDeliveryServer({ secret: registration.secret });
+  // Listen first, so a busy port fails before a webhook is registered.
+  let secret = null;
+  const server = createDeliveryServer({ secret: () => secret });
 
   await new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(port, () => resolve());
   });
+
+  try {
+    ({ secret } = await registerWebhook({ token, targetUrl, event }));
+  } catch (error) {
+    server.close();
+    throw error;
+  }
 
   console.log(
     `Listening on http://127.0.0.1:${port} for "${event}" deliveries sent to ${targetUrl}. Press Ctrl+C to stop and delete the webhook.`,

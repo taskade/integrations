@@ -210,4 +210,39 @@ describe('trigger.mjs: webhook registration and signature verification', () => {
       await new Promise((resolve) => server.close(resolve));
     }
   });
+
+  it('answers 401 until a secret from a function is set, then accepts signed deliveries', async () => {
+    let secret = null;
+    const fixedNow = 1800000000;
+    const received = [];
+    const server = createDeliveryServer({
+      secret: () => secret,
+      onDelivery: (payload) => received.push(payload),
+      nowSeconds: () => fixedNow,
+    });
+
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    try {
+      const { port } = server.address();
+      const rawBody = JSON.stringify({ nodeText: 'Follow up' });
+      const ts = String(fixedNow);
+      const send = () =>
+        fetch(`http://127.0.0.1:${port}/webhook`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Taskade-Timestamp': ts,
+            'X-Taskade-Signature-V2': signV2('whsec_test', ts, rawBody),
+          },
+          body: rawBody,
+        });
+
+      assert.equal((await send()).status, 401);
+      secret = 'whsec_test';
+      assert.equal((await send()).status, 200);
+      assert.equal(received.length, 1);
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+    }
+  });
 });
