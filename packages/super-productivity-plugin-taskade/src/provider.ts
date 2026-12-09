@@ -12,15 +12,15 @@ const PAGE_SIZE = 1000;
 const MAX_PAGES = 50;
 const MAX_SEARCH_RESULTS = 50;
 
-export const STATE_OPEN = 'open';
-export const STATE_DONE = 'done';
+const STATE_OPEN = 'open';
+const STATE_DONE = 'done';
 
-export interface TaskadeConfig {
+interface TaskadeConfig {
   token?: string;
   projectId?: string;
 }
 
-export interface TaskadeTask {
+interface TaskadeTask {
   id: string;
   text?: string;
   parentId?: string;
@@ -69,7 +69,7 @@ export const projectLink = (projectId: string): string =>
  * and 2 for a completed task. A refresh pulls a task when its marker is greater
  * than the stored one, so a task that is completed in Taskade is pulled once.
  */
-export const updateMarker = (task: TaskadeTask): number => (task.completed ? 2 : 1);
+const updateMarker = (task: TaskadeTask): number => (task.completed ? 2 : 1);
 
 const taskState = (task: TaskadeTask): string => (task.completed ? STATE_DONE : STATE_OPEN);
 
@@ -78,13 +78,14 @@ const taskState = (task: TaskadeTask): string => (task.completed ? STATE_DONE : 
  * list is the project title, the only item with no parentId. It is returned as
  * `rootId` and is not in `tasks`.
  */
-export const listTasks = async (
+const listTasks = async (
   projectId: string,
   http: PluginHttp,
 ): Promise<{ rootId: string | undefined; tasks: TaskadeTask[] }> => {
   const items: TaskadeTask[] = [];
   let after: string | null | undefined;
-  for (let page = 0; page < MAX_PAGES; page += 1) {
+  let more = true;
+  for (let page = 0; page < MAX_PAGES && more; page += 1) {
     const params: Record<string, string> = { limit: String(PAGE_SIZE) };
     if (after) {
       params.after = after;
@@ -92,15 +93,17 @@ export const listTasks = async (
     const response = await http.get<TaskPage>(tasksUrl(projectId), { params });
     items.push(...(response.items ?? []));
     after = response.nextCursor;
-    if (!response.hasMore || !after) {
-      break;
-    }
+    more = Boolean(response.hasMore && after);
+  }
+  // A partial list hides tasks from search, import and refresh. Fail instead.
+  if (more) {
+    throw new Error('This Taskade project has more than 50000 tasks.');
   }
   const rootId = items.find((task) => !task.parentId)?.id;
   return { rootId, tasks: items.filter((task) => task.parentId) };
 };
 
-export const toSearchResult = (
+const toSearchResult = (
   task: TaskadeTask,
   projectId: string,
   rootId: string | undefined,
@@ -115,7 +118,7 @@ export const toSearchResult = (
   ...(task.parentId && task.parentId !== rootId ? { parentId: task.parentId } : {}),
 });
 
-export const toIssue = (task: TaskadeTask, projectId: string, note?: string): PluginIssue => ({
+const toIssue = (task: TaskadeTask, projectId: string, note?: string): PluginIssue => ({
   id: task.id,
   title: task.text ?? '',
   body: note ?? '',

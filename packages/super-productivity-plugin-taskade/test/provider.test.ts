@@ -93,6 +93,16 @@ describe('getNewIssuesForBacklog', () => {
     expect(results.map((result) => result.id)).toEqual(['a', 'a1', 'c']);
   });
 
+  it('fails, and returns no partial list, after 50 pages with more tasks', async () => {
+    const { http, calls } = fakeHttp({
+      [TASKS]: () => ({ ok: true, items: [taskA], hasMore: true, nextCursor: 'next' }),
+    });
+    await expect(provider.getNewIssuesForBacklog!(config, http)).rejects.toThrow(
+      'This Taskade project has more than 50000 tasks.',
+    );
+    expect(calls).toHaveLength(50);
+  });
+
   it('fails when no project is selected', async () => {
     const { http, calls } = fakeHttp({});
     await expect(provider.getNewIssuesForBacklog!({ token: 'token' }, http)).rejects.toThrow(
