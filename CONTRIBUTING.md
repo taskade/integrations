@@ -10,6 +10,7 @@ Thank you for your help with the Taskade integrations. This repository holds the
 | Dify | [`packages/dify-plugin-taskade`](packages/dify-plugin-taskade) | Python 3.12, `requirements.txt` |
 | LangChain | [`packages/langchain-taskade`](packages/langchain-taskade) | Python, pip (`pyproject.toml`). Setup and checks: the [package README](packages/langchain-taskade/README.md#develop) |
 | Mastra | [`packages/mastra-taskade`](packages/mastra-taskade) | TypeScript, npm (`package-lock.json`). Setup, checks and release: the [package README](packages/mastra-taskade/README.md#develop) |
+| Hermes Agent | [`packages/hermes-plugin-taskade`](packages/hermes-plugin-taskade) | Agent Plugins v1 package (`plugin.json`, `mcp.json`), no code and no dependencies. Check: the [package README](packages/hermes-plugin-taskade/README.md#check-the-package) |
 
 New here? Read [Build a trigger and an action](docs/build-a-trigger-and-an-action.md) first. It walks through one trigger and one action, file by file.
 
@@ -140,7 +141,7 @@ To build the `.difypkg` file, install the Dify plugin CLI from the [dify-plugin-
 3. Run the commands for the app that you changed (refer to [Set up](#set-up)).
 4. Open a pull request. Say what changed, why, and which commands you ran.
 
-CI runs on every pull request. The `CI` workflow builds, lints and tests the Zapier app, the n8n node, the LangChain toolkit and the Mastra tools. The `Make app` workflow runs when a pull request changes `packages/make-app-taskade/`. The `Dify plugin` workflow runs when a pull request changes `packages/dify-plugin-taskade/`.
+CI runs on every pull request. The `CI` workflow builds, lints and tests the Zapier app, the n8n node, the LangChain toolkit and the Mastra tools. The `Make app` workflow runs when a pull request changes `packages/make-app-taskade/`. The `Dify plugin` workflow runs when a pull request changes `packages/dify-plugin-taskade/`. No workflow checks `packages/hermes-plugin-taskade/`. Run `hermes plugins validate` on it before you open a pull request.
 
 ## How a merged change reaches users
 
@@ -153,6 +154,7 @@ A merge to `master` does not change any live integration. Each platform has its 
 | Make | CI checks the app on each pull request and on `master`. A maintainer deploys it to Make and submits it for the Make review with the steps in [`SUBMISSION.md`](packages/make-app-taskade/SUBMISSION.md). It is not submitted yet: refer to [#33](https://github.com/taskade/integrations/issues/33). | Maintainer, by hand |
 | LangChain | A maintainer bumps `version` in `packages/langchain-taskade/pyproject.toml`, merges it, then pushes the tag `langchain-taskade-v<version>` from `master`. [`publish-langchain-taskade.yml`](.github/workflows/publish-langchain-taskade.yml) checks that the tag matches the version and is on `master`, tests, builds, and publishes to PyPI through trusted publishing. The first release follows the merge of this package. | Maintainer, with a tag |
 | Mastra | A maintainer bumps `version` in `packages/mastra-taskade/package.json`, adds the notes to its `CHANGELOG.md`, merges it, then pushes the tag `mastra-taskade-v<version>` from `master`. [`publish-mastra-taskade.yml`](.github/workflows/publish-mastra-taskade.yml) checks that the tag matches the version and is on `master`, tests, builds and packs the package, then publishes only that tarball to npm with provenance. The `npm` environment needs a reviewer. | Maintainer, with a tag |
+| Hermes Agent | A maintainer bumps `version` in `packages/hermes-plugin-taskade/plugin.json` and merges it. Then the maintainer opens a pull request in [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) that pins `plugin-catalog/taskade.yaml` to the new commit on `master`, with the same `version`. The catalog takes only a full commit SHA, not a branch or a tag. | Maintainer, with a catalog pull request |
 
 ## Questions and security
 
