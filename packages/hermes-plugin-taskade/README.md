@@ -18,7 +18,7 @@ The server sends its tool list when Hermes connects. The public list is at [`/.w
 ## Requirements
 
 - Hermes Agent 0.23.0 or later.
-- A Taskade workspace on a paid plan (Starter or higher). The hosted MCP server shows only the workspaces on a paid plan.
+- A Taskade account. The hosted MCP server works on every plan, Free included. The plan of the workspace sets how many MCP calls each person can make in a day.
 
 ## Install
 
