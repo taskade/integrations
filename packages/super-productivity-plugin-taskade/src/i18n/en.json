@@ -1,0 +1,14 @@
+{
+  "CFG": {
+    "TOKEN": "Personal access token",
+    "TOKEN_DESC": "Create a token in Taskade under Settings > API.",
+    "HOW_TO_GET_TOKEN": "Create a personal access token",
+    "PROJECT": "Project",
+    "PROJECT_DESC": "The Taskade project to import tasks from. Enter the token first, then load your projects."
+  },
+  "DISPLAY": {
+    "TASK": "Task",
+    "STATE": "State",
+    "NOTE": "Note"
+  }
+}
