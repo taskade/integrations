@@ -50,7 +50,7 @@ Plan needs that the API enforces:
 
 - The Taskade event triggers of Zapier, n8n and Make, `POST /webhooks`, and automations that start from a webhook need the Taskade Pro plan or higher. On other plans, the API answers `402`. The Zapier Task Due trigger does not use the public webhook API.
 - Bundle export needs the Pro plan or higher.
-- The hosted MCP server works with each workspace on a paid plan.
+- The hosted MCP server works on every Taskade plan, Free included. The plan sets a daily limit of MCP calls.
 - A prompt to an AI agent and a generated AI agent use AI credits.
 
 Sources: the code in this repository, the [Action API v2 spec](https://www.taskade.com/api/documentation/v2/json), the [REST API v1 spec](https://www.taskade.com/api/documentation/v1/json), and the [hosted MCP guide](https://www.taskade.com/docs/mcp/hosted-mcp).
@@ -59,7 +59,7 @@ Sources: the code in this repository, the [Action API v2 spec](https://www.taska
 
 The apps in this repository connect Taskade to automation platforms. An AI agent can also work in Taskade directly, through one of these paths:
 
-- **Hosted Taskade MCP server.** Connect your MCP client to `https://www.taskade.com/mcp` and sign in with Taskade ([setup guide](https://www.taskade.com/docs/mcp/hosted-mcp)). The agent can then work with the projects, tasks, AI agents, automations and Taskade Genesis app files of each workspace on a paid Taskade plan. To let the agent do the setup, give it this prompt:
+- **Hosted Taskade MCP server.** Connect your MCP client to `https://www.taskade.com/mcp` and sign in with Taskade ([setup guide](https://www.taskade.com/docs/mcp/hosted-mcp)). The agent can then work with the projects, tasks, AI agents, automations and Taskade Genesis app files of each workspace, on every Taskade plan. To let the agent do the setup, give it this prompt:
 
   ```text
   Set up Taskade for me. Read and follow https://www.taskade.com/SKILL.md
@@ -67,6 +67,7 @@ The apps in this repository connect Taskade to automation platforms. An AI agent
 
 - **LangChain and LangGraph (Python).** [`packages/langchain-taskade`](packages/langchain-taskade) holds `langchain-taskade`, a LangChain toolkit on the Action API v2. An agent can list workspaces, projects, tasks and AI agents, read a project as Markdown, add and complete tasks, and prompt an AI agent. The first release on PyPI follows the merge of this package.
 - **Mastra.** [`packages/mastra-taskade`](packages/mastra-taskade) has `@taskade/mastra`, nine Mastra tools for TypeScript agents on the Action API v2: workspaces, projects, tasks and AI agents. It works with a personal access token on every plan. Its `taskadePromptAgent` tool uses AI credits, and the Free plan has no monthly AI credits. It is not on npm yet.
+- **Hermes Agent.** [`packages/hermes-plugin-taskade`](packages/hermes-plugin-taskade) connects Hermes Agent to the hosted Taskade MCP server, with a personal access token or OAuth. It works on every Taskade plan, Free included. The plan sets a daily limit of MCP calls. It is not in the Hermes plugin catalog yet.
 - **Public repositories.** [`taskade/mcp`](https://github.com/taskade/mcp) has the agent plugin and the local MCP server ([`@taskade/mcp-server`](https://www.npmjs.com/package/@taskade/mcp-server) on npm), and [`taskade/skills`](https://github.com/taskade/skills) has agent skills that build Taskade apps, AI agents and automations.
 - **Developer docs.** [taskade.com/docs](https://www.taskade.com/docs) has the API reference, the webhook guide and the MCP guides. [`llms.txt`](https://www.taskade.com/docs/llms.txt) lists every docs page with one line each, and each page has a Markdown copy.
 
@@ -126,6 +127,7 @@ packages/n8n-nodes-taskade/     the n8n node and the n8n trigger
 packages/make-app-taskade/      the Make app
 packages/langchain-taskade/     the LangChain toolkit (Python)
 packages/mastra-taskade/        @taskade/mastra, the Mastra tools
+packages/hermes-plugin-taskade/ the Hermes Agent plugin for the hosted MCP server
 packages/super-productivity-plugin-taskade/ the Super Productivity issue provider plugin
 ```
 
@@ -245,7 +247,7 @@ Yes, in two directions. Taskade sends a signed webhook for each event in the [li
 
 ### Does Taskade have an MCP server?
 
-Yes. The hosted server is at `https://www.taskade.com/mcp`, for each workspace on a paid plan ([guide](https://www.taskade.com/docs/mcp/hosted-mcp)). The open source local server is [`@taskade/mcp-server`](https://www.npmjs.com/package/@taskade/mcp-server), from [`taskade/mcp`](https://github.com/taskade/mcp). [Choose a Taskade MCP path](https://www.taskade.com/docs/mcp/choose) compares them.
+Yes. The hosted server is at `https://www.taskade.com/mcp`, on every Taskade plan, Free included ([guide](https://www.taskade.com/docs/mcp/hosted-mcp)). The open source local server is [`@taskade/mcp-server`](https://www.npmjs.com/package/@taskade/mcp-server), from [`taskade/mcp`](https://github.com/taskade/mcp). [Choose a Taskade MCP path](https://www.taskade.com/docs/mcp/choose) compares them.
 
 ### How do I connect Taskade to Zapier, n8n or Make?
 

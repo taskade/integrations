@@ -1,0 +1,38 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "taskade",
+  "version": "0.1.0",
+  "description": "Work in your Taskade workspaces from Hermes Agent: projects, tasks, AI agents, automations and Taskade Genesis apps, through the hosted Taskade MCP server.",
+  "author": {
+    "name": "Taskade",
+    "url": "https://www.taskade.com"
+  },
+  "homepage": "https://www.taskade.com/docs/mcp/hosted-mcp",
+  "repository": "https://github.com/taskade/integrations",
+  "license": "MIT",
+  "keywords": [
+    "taskade",
+    "projects",
+    "tasks",
+    "ai-agents",
+    "automations",
+    "mcp"
+  ],
+  "extensions": {
+    "com.nousresearch.hermes": {
+      "config_schema": {
+        "api_key": {
+          "type": "secret",
+          "env": "TASKADE_API_KEY",
+          "label": "Taskade personal access token",
+          "description": "Create one in Taskade under Settings > API. It starts with tskdp_. To sign in with OAuth instead, see the README."
+        }
+      },
+      "servers": {
+        "taskade": {
+          "trust": "untrusted"
+        }
+      }
+    }
+  }
+}
