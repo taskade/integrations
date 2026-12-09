@@ -2,7 +2,7 @@
 
 This guide walks through one real trigger and one real action of the Taskade app for Zapier. Then it shows the same two parts in the n8n node. Every excerpt is copied from the files in this repository. Open the file beside the guide and read the full code there.
 
-When you finish, you know where each part lives, how it calls the public Taskade API, and how to test it. The last section is a checklist to add your own trigger or action.
+When you finish, you know where each part lives, how it calls the public Taskade API, and how to test it. The last section is a checklist to add your own trigger or action. For a copyable plain Node.js starter that runs one signed webhook trigger and one task action with no platform SDK or install step, see [`examples/starter`](../examples/starter).
 
 - [The Zapier app](#the-zapier-app)
   - [1. Registration](#1-registration)

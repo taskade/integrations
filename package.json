@@ -4,7 +4,7 @@
   "description": "Taskade is an AI-native workspace where Taskade Genesis turns one prompt into a live, hosted app with AI agents and automations.",
   "main": "index.js",
   "scripts": {
-    "test": "npm run build && jest --testTimeout 10000 --rootDir ./lib/test",
+    "test": "npm run build && jest --testTimeout 10000 --rootDir ./lib/test && node --test examples/starter/starter.test.mjs",
     "build": "npm run clean && tsc",
     "clean": "rimraf ./lib ./build",
     "watch": "npm run clean && tsc --watch",

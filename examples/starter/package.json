@@ -1,0 +1,15 @@
+{
+  "name": "taskade-api-starter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Minimal Node.js starter with one signed webhook trigger and one task action against the public Taskade API.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "trigger": "node trigger.mjs",
+    "action": "node action.mjs",
+    "test": "node --test starter.test.mjs"
+  }
+}

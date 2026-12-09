@@ -108,7 +108,7 @@ Every name below comes from the code in this repository. The [Zapier app referen
 
 ## Learn how it is built
 
-Start with [Build a trigger and an action](docs/build-a-trigger-and-an-action.md). It walks through one real trigger and one real action of the Zapier app, file by file, and then the same for the n8n node.
+Start with [Build a trigger and an action](docs/build-a-trigger-and-an-action.md). It walks through one real trigger and one real action of the Zapier app, file by file, and then the same for the n8n node. For a small standalone Node.js starter that runs one signed webhook trigger and one task action with no SDK or install step, see [`examples/starter`](examples/starter).
 
 ```text
 src/                            the Zapier app (TypeScript)
@@ -120,6 +120,7 @@ src/                            the Zapier app (TypeScript)
   creates/                      actions
   searches/                     searches
   test/                         Jest tests
+examples/starter/               plain Node.js webhook trigger and task action (no dependencies)
 packages/n8n-nodes-taskade/     the n8n node and the n8n trigger
 packages/make-app-taskade/      the Make app
 packages/langchain-taskade/     the LangChain toolkit (Python)
