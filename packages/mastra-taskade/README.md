@@ -8,9 +8,23 @@ The tools work with a personal access token on every Taskade plan. `taskadePromp
 
 ## Install
 
+The package is not on npm yet. The first release on npm follows the merge of this package. After that release, this command installs it:
+
 ```bash
 npm install @taskade/mastra @mastra/core zod
 ```
+
+Until then, build the package from a clone of this repository:
+
+```bash
+git clone https://github.com/taskade/integrations.git
+cd integrations/packages/mastra-taskade
+npm ci --ignore-scripts
+npm run build
+npm pack
+```
+
+`npm pack` writes `taskade-mastra-0.1.0.tgz`. In your project, run `npm install <path to the .tgz file> @mastra/core zod`.
 
 The package needs Node.js 22.13 or later, `@mastra/core` 1.79 or a later 1.x, and `zod` 3.25.1 or later, or `zod` 4.
 

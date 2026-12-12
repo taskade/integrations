@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/social-preview.png" alt="Banner for taskade/integrations with the line Connect Taskade to your workflow automation tools. A Taskade automation flow shows two branches, each with a Taskade step and a Gmail step. Chips name Zapier, n8n, Make and Dify." width="640">
+</p>
+
 # Taskade Integrations: Zapier, n8n, Make, API and MCP
 
 Taskade is an AI-native workspace where Taskade Genesis turns one prompt into a live, hosted app with AI agents and automations.
@@ -21,7 +25,7 @@ Triggers on the public webhook API need a Taskade Pro plan or higher. Actions th
 | Platform | Where to get it | Status |
 |---|---|---|
 | Zapier | [Taskade on Zapier](https://zapier.com/apps/taskade/integrations) | Live. The public version is 1.4.0. A maintainer deploys each version by hand, so the live app can lag this source. Source in [`src/`](src). |
-| n8n | [`n8n-nodes-taskade` on npm](https://www.npmjs.com/package/n8n-nodes-taskade) | On npm, published from GitHub Actions with npm provenance. Self-hosted n8n installs it as a community node. Not verified by n8n yet: see [#17](https://github.com/taskade/integrations/issues/17). The source moves to its own repository, [taskade/n8n-nodes-taskade](https://github.com/taskade/n8n-nodes-taskade), where version 1.0.3 and later versions publish. Until then, the source is in [`packages/n8n-nodes-taskade`](packages/n8n-nodes-taskade). |
+| n8n | [`n8n-nodes-taskade` on npm](https://www.npmjs.com/package/n8n-nodes-taskade) | On npm, published from GitHub Actions with npm provenance. Self-hosted n8n installs it as a community node. Not verified by n8n yet: see [#17](https://github.com/taskade/integrations/issues/17). The source moved to its own repository, [taskade/n8n-nodes-taskade](https://github.com/taskade/n8n-nodes-taskade). Version 1.0.3 and later versions publish from there. [`packages/n8n-nodes-taskade`](packages/n8n-nodes-taskade) keeps the code of version 1.0.2. |
 | Make | Not listed on Make yet | Source in [`packages/make-app-taskade`](packages/make-app-taskade), checked in CI. Not submitted yet: see [`SUBMISSION.md`](packages/make-app-taskade/SUBMISSION.md) and [#33](https://github.com/taskade/integrations/issues/33). |
 | Dify | [Taskade on the Dify Marketplace](https://marketplace.dify.ai/plugin/taskade/taskade) | Live. Dify listed version 0.1.0 on 2026-12-07, after the merge of [langgenius/dify-plugins#4132](https://github.com/langgenius/dify-plugins/pull/4132). A tool plugin for Dify agents, chatflows and workflows. Source in [`packages/dify-plugin-taskade`](packages/dify-plugin-taskade), checked in CI. |
 | Super Productivity | Not listed yet | An issue provider plugin that imports the tasks of one Taskade project into the Super Productivity desktop app, with a personal access token. Source in [`packages/super-productivity-plugin-taskade`](packages/super-productivity-plugin-taskade), checked in CI. The first release follows the merge of this package. |
