@@ -158,6 +158,67 @@ A merge to `master` does not change any live integration. Each platform has its 
 | Hermes Agent | A maintainer bumps `version` in `packages/hermes-plugin-taskade/plugin.json` and merges it. Then the maintainer opens a pull request in [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) that pins `plugin-catalog/taskade.yaml` to the new commit on `master`, with the same `version`. The catalog takes only a full commit SHA, not a branch or a tag. | Maintainer, with a catalog pull request |
 | Super Productivity | A maintainer bumps `version` in `packages/super-productivity-plugin-taskade/package.json` and `src/manifest.json`, merges it, then pushes the tag `super-productivity-plugin-taskade-v<version>` from `master`. [`release-super-productivity-plugin-taskade.yml`](.github/workflows/release-super-productivity-plugin-taskade.yml) checks that the tag matches the version and is on `master`, tests, builds the plugin ZIP, and creates a GitHub release with it. Then the maintainer opens a pull request in [super-productivity/super-productivity](https://github.com/super-productivity/super-productivity) that lists the new version and SHA-256 in `src/assets/community-plugins.json`. | Maintainer, with a tag and a listing pull request |
 
+### Publish `langchain-taskade` and `@taskade/mastra`
+
+Both publish workflows use trusted publishing (OIDC), so this repository stores no PyPI or npm token. The publish job of each workflow waits for a reviewer of its environment, `pypi` or `npm`.
+
+**Dry run.** Run the workflow by hand on `master` and keep `dry_run` selected, in the Actions tab or with `gh workflow run publish-langchain-taskade.yml -R taskade/integrations --ref master -f dry_run=true` (or `publish-mastra-taskade.yml`). The run tests and builds the package, then runs `twine check --strict` or `npm publish --dry-run`. It uploads nothing and needs no approval.
+
+**One-time setup on PyPI.** PyPI accepts a publisher for a project that does not exist yet. An owner of the PyPI account opens [Your account > Publishing](https://pypi.org/manage/account/publishing/), and under "Add a new pending publisher" fills in the GitHub form:
+
+| Field | Value |
+|---|---|
+| PyPI Project Name | `langchain-taskade` |
+| Owner | `taskade` |
+| Repository name | `integrations` |
+| Workflow name | `publish-langchain-taskade.yml` |
+| Environment name | `pypi` |
+
+The first publish creates the project, and the pending publisher becomes a normal trusted publisher. A pending publisher does not reserve the name. If another account registers `langchain-taskade` first, the pending publisher stops working.
+
+**One-time setup on npm.** npm adds a trusted publisher only to a package that exists. The [`npm trust` docs](https://docs.npmjs.com/cli/v11/commands/npm-trust) say: "The package you're configuring must already exist on the npm registry." Thus the first version of `@taskade/mastra` goes out by hand:
+
+1. Run the dry run of `publish-mastra-taskade.yml` on `master`.
+2. A member of the npm organization `taskade` who can publish to the `@taskade` scope downloads the tarball of that run and publishes it. If the account uses two-factor authentication, npm asks for the second factor.
+
+   ```bash
+   gh run download <run-id> -R taskade/integrations -n tarball -D mastra-first
+   npm publish mastra-first/taskade-mastra-0.1.0.tgz --access public --@taskade:registry=https://registry.npmjs.org/
+   ```
+
+   The `--@taskade:registry` flag sends the package to the public registry also when your npm config maps the `@taskade` scope to another registry. This version has no provenance statement, because npm makes one only in CI.
+
+3. When the next version is ready to tag, open `@taskade/mastra` on npmjs.com, then **Settings** > **Trusted Publisher** > **GitHub Actions**, and fill in the form:
+
+   | Field | Value |
+   |---|---|
+   | Organization or user | `taskade` |
+   | Repository | `integrations` |
+   | Workflow filename | `publish-mastra-taskade.yml` |
+   | Environment name | `npm` |
+   | Allowed actions | Select `npm publish` |
+
+   npm always allows `npm stage publish`, but the workflow runs `npm publish`, so select it. A new trusted publisher expires if no publish passes within 2 days. Add it only when the tag is ready.
+4. After the first publish from the workflow, set **Settings** > **Publishing access** to "Require two-factor authentication and disallow tokens", as npm recommends. Trusted publishing continues to work.
+
+**Release.**
+
+1. Bump the version: `version` in `packages/langchain-taskade/pyproject.toml`, or `npm version <version> --no-git-tag-version` in `packages/mastra-taskade` plus the notes in its `CHANGELOG.md`. Merge the pull request. Version 0.1.0 of `langchain-taskade` is in `pyproject.toml` already.
+2. Push the tag from an up-to-date `master`, for example:
+
+   ```bash
+   git switch master && git pull
+   git tag langchain-taskade-v0.1.0
+   git push origin langchain-taskade-v0.1.0
+   ```
+
+3. Open the run in the Actions tab. When the checks pass, a reviewer of the environment approves the publish job.
+
+**Check the result.**
+
+- PyPI: [pypi.org/project/langchain-taskade](https://pypi.org/project/langchain-taskade/) shows the version. `GET https://pypi.org/integrity/langchain-taskade/<version>/<file name>/provenance` returns the attestation of the workflow. `pip install langchain-taskade==<version>` in a new virtual environment installs it.
+- npm: [npmjs.com/package/@taskade/mastra](https://www.npmjs.com/package/@taskade/mastra) shows the version, and from the second version on, its provenance with a link to the workflow run. `npm audit signatures` in a project that installs it checks the signature and the provenance.
+
 ## Questions and security
 
 - Product questions and account help: [taskade.com/contact](https://www.taskade.com/contact).

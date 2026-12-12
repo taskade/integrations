@@ -6,14 +6,16 @@ The tools call the public [Taskade Action API v2](https://www.taskade.com/docs) 
 
 ## Install
 
-The first release on PyPI follows the merge of this package. After that release, `pip install langchain-taskade` installs it. You can also install it from a clone of this repository:
+```bash
+pip install langchain-taskade
+```
+
+It needs Python 3.10 or later and `langchain-core` 1.x. Until the first release is on PyPI, install it from a clone of this repository:
 
 ```bash
 git clone https://github.com/taskade/integrations.git
 pip install ./integrations/packages/langchain-taskade
 ```
-
-It needs Python 3.10 or later and `langchain-core` 1.x.
 
 ## Credentials
 
@@ -25,23 +27,6 @@ It needs Python 3.10 or later and `langchain-core` 1.x.
    ```
 
 An OAuth2 access token also works in `TASKADE_API_KEY`. Never commit a token. If a token leaks, delete it in Settings > API and create a new one.
-
-## Tools
-
-| Tool | Taskade API operation | What it does |
-|---|---|---|
-| `taskade_list_workspaces` | `listSpaces` | Lists the workspaces that you can access |
-| `taskade_list_projects` | `listProjects` | Lists the projects in a workspace |
-| `taskade_list_tasks` | `listTasks` | Lists the tasks in a project, up to 1000 in one call. The `after` input reads the next page |
-| `taskade_export_project` | `exportProject` | Reads a whole project as Markdown |
-| `taskade_create_task` | `createTask` | Adds a task at the end of a project |
-| `taskade_complete_task` | `completeTask` | Marks a task as complete |
-| `taskade_list_agents` | `listAgents` | Lists the AI agents in a workspace |
-| `taskade_prompt_agent` | `promptAgent` | Sends a message to an AI agent and returns its answer. Each prompt uses Taskade AI credits |
-
-`taskade_create_task` and `taskade_complete_task` change data in Taskade. If your agent must only read, give it the read tools alone (refer to the second example).
-
-When the API refuses a call, the tool returns the error code and message to the model as text, for example `Taskade API listTasks failed with HTTP 404 NOT_FOUND: Document not found`. The agent can then correct its input.
 
 ## Use the tools in an agent
 
@@ -68,6 +53,23 @@ print(result["messages"][-1].content)
 ```
 
 `create_agent` is in the `langchain` package (`pip install langchain`). The model provider also needs its own LangChain package and API key. Refer to the [LangChain models guide](https://docs.langchain.com/oss/python/langchain/models).
+
+## Tools
+
+| Tool | Taskade API operation | What it does |
+|---|---|---|
+| `taskade_list_workspaces` | `listSpaces` | Lists the workspaces that you can access |
+| `taskade_list_projects` | `listProjects` | Lists the projects in a workspace |
+| `taskade_list_tasks` | `listTasks` | Lists the tasks in a project, up to 1000 in one call. The `after` input reads the next page |
+| `taskade_export_project` | `exportProject` | Reads a whole project as Markdown |
+| `taskade_create_task` | `createTask` | Adds a task at the end of a project |
+| `taskade_complete_task` | `completeTask` | Marks a task as complete |
+| `taskade_list_agents` | `listAgents` | Lists the AI agents in a workspace |
+| `taskade_prompt_agent` | `promptAgent` | Sends a message to an AI agent and returns its answer. Each prompt uses Taskade AI credits |
+
+`taskade_create_task` and `taskade_complete_task` change data in Taskade. If your agent must only read, give it the read tools alone (refer to the second example).
+
+When the API refuses a call, the tool returns the error code and message to the model as text, for example `Taskade API listTasks failed with HTTP 404 NOT_FOUND: Document not found`. The agent can then correct its input.
 
 ## Read-only tools
 

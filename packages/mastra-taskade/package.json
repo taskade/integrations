@@ -5,8 +5,9 @@
   "keywords": [
     "mastra",
     "taskade",
+    "mcp",
     "tools",
-    "ai-agent",
+    "ai-agents",
     "tasks",
     "projects",
     "project-management"
@@ -16,7 +17,7 @@
     "name": "Taskade",
     "email": "support@taskade.com"
   },
-  "homepage": "https://github.com/taskade/integrations/tree/master/packages/mastra-taskade#readme",
+  "homepage": "https://www.taskade.com/docs",
   "bugs": {
     "url": "https://github.com/taskade/integrations/issues"
   },

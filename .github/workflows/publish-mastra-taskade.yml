@@ -1,19 +1,22 @@
 name: Publish @taskade/mastra
 
-# Publishes packages/mastra-taskade to npm with a provenance statement.
+# Publishes packages/mastra-taskade to npm through trusted publishing (OIDC), with a
+# provenance statement. No npm token is stored in this repository.
 #
 # Release: bump "version" in packages/mastra-taskade/package.json, add the notes to
 # its CHANGELOG.md, merge, then push the tag mastra-taskade-v<version> (for example
-# mastra-taskade-v0.1.0) from master.
+# mastra-taskade-v0.1.1) from master. CONTRIBUTING.md has the full steps.
 #
-# npm auth, one of:
-#   A. Trusted publishing (preferred, no secret): on npmjs.com, package
-#      @taskade/mastra > Settings > Trusted Publisher > GitHub Actions,
-#      owner "taskade", repository "integrations", workflow "publish-mastra-taskade.yml",
-#      environment "npm". npm allows this only after the package exists, so the first
-#      release uses B.
-#   B. Token: a granular npm token with read and write access to @taskade/mastra,
-#      saved as a secret NPM_TOKEN of the environment "npm". Delete the secret after A works.
+# Dry run: run this workflow by hand with "dry_run" selected (the default). It tests,
+# builds and packs the tarball, runs npm publish --dry-run on it, and publishes
+# nothing. The publish job does not start, so the run needs no approval.
+#
+# npm setup: npm adds a trusted publisher only to a package that exists, so a member
+# of the npm organization "taskade" publishes the first version by hand
+# (CONTRIBUTING.md). Then, on npmjs.com, package @taskade/mastra > Settings >
+# Trusted Publisher > GitHub Actions: organization "taskade", repository
+# "integrations", workflow "publish-mastra-taskade.yml", environment "npm", and allow
+# "npm publish". A new trusted publisher expires if no publish passes within 2 days.
 #
 # Repository settings, one time: give the environment "npm" a required reviewer and a
 # deployment tag rule "mastra-taskade-v*", and limit the creation of mastra-taskade-v*
@@ -23,10 +26,16 @@ name: Publish @taskade/mastra
 on:
   push:
     tags: ['mastra-taskade-v*.*.*']
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Test, build, pack and run npm publish --dry-run, and publish nothing. To publish, clear it and run the workflow from the release tag.
+        type: boolean
+        default: true
 
 # Two jobs, so that the dev dependencies never run in the job that can get an npm token:
-#   build    contents: read     checks the tag, installs, lints, tests, builds, and packs the tarball
-#   publish  id-token: write    publishes only that tarball, with no checkout and no install
+#   build    contents: read     checks the tag, installs, lints, tests, builds, packs the tarball, runs npm publish --dry-run
+#   publish  id-token: write    publishes only that tarball, with no checkout and no install. A dry run skips it
 permissions:
   contents: read
 
@@ -44,6 +53,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Check that the tagged commit is on master
+        if: github.event_name == 'push' || !inputs.dry_run
         run: |
           git fetch origin master
           git merge-base --is-ancestor "${GITHUB_SHA}" origin/master
@@ -53,10 +63,11 @@ jobs:
           cache: npm
           cache-dependency-path: packages/mastra-taskade/package-lock.json
       - name: Check that the tag matches the package version
+        if: github.event_name == 'push' || !inputs.dry_run
         run: |
           version=$(node -p "require('./package.json').version")
-          if [ "${GITHUB_REF_NAME}" != "mastra-taskade-v${version}" ]; then
-            echo "Tag ${GITHUB_REF_NAME} does not match package version ${version}"
+          if [ "${GITHUB_REF_TYPE}" != "tag" ] || [ "${GITHUB_REF_NAME}" != "mastra-taskade-v${version}" ]; then
+            echo "Ref ${GITHUB_REF_NAME} is not the tag mastra-taskade-v${version}"
             exit 1
           fi
       - run: npm ci --ignore-scripts
@@ -65,6 +76,14 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm pack --ignore-scripts
+      - name: Run npm publish --dry-run on the tarball
+        run: |
+          set -- ./*.tgz
+          if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
+            echo "Expected one tarball, found: $*"
+            exit 1
+          fi
+          npm publish "$1" --dry-run --access public --ignore-scripts
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tarball
@@ -73,6 +92,8 @@ jobs:
 
   publish:
     needs: build
+    # A tag push, or a manual run with dry_run cleared. A dry run never gets here.
+    if: github.event_name == 'push' || !inputs.dry_run
     runs-on: ubuntu-latest
     environment: npm
     permissions:
@@ -81,8 +102,10 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           # Node 24 ships npm 11, which trusted publishing needs (npm >= 11.5.1).
+          # No registry-url and no NODE_AUTH_TOKEN: with registry-url, setup-node writes an
+          # _authToken line to .npmrc, and in taskade/mcp an empty token there made npm skip
+          # OIDC and fail with E404. npm uses https://registry.npmjs.org by default.
           node-version: 24
-          registry-url: https://registry.npmjs.org
           package-manager-cache: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -96,5 +119,3 @@ jobs:
             exit 1
           fi
           npm publish "$1" --provenance --access public --ignore-scripts
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
