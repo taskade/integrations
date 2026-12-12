@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/social-preview.png" alt="Banner for taskade/integrations with the line Connect Taskade to your workflow automation tools. A Taskade automation flow shows two branches, each with a Taskade step and a Gmail step. Chips name Zapier, n8n, Make and Dify." width="640">
+</p>
+
 # Taskade Integrations: Zapier, n8n, Make, API and MCP
 
 Taskade is an AI-native workspace where Taskade Genesis turns one prompt into a live, hosted app with AI agents and automations.
