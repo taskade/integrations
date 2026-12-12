@@ -96,7 +96,7 @@ createTaskadeTools({
 
 ## No-code option: the Taskade MCP server
 
-Mastra's `MCPClient` (in `@mastra/mcp`) can also connect to Taskade. You write no tools, and the agent gets every tool of the Taskade MCP server. The MCP server works with workspaces on a paid Taskade plan.
+Mastra's `MCPClient` (in `@mastra/mcp`) can also connect to Taskade. You write no tools, and the agent gets every tool of the Taskade MCP server. The MCP server works on every Taskade plan, Free included.
 
 The hosted server is `https://www.taskade.com/mcp`. It signs in with OAuth or with a personal access token in the `Authorization` header. `MCPClient` sends the token like this:
 
@@ -129,7 +129,7 @@ const mcp = new MCPClient({
 });
 ```
 
-Version 1.0.0 of the local package forwards each request to the hosted server, so it needs a paid plan too. With `args: ['-y', '@taskade/mcp-server', '--legacy']`, it serves the tools of version 0.2, which work with a personal access token on any plan.
+Version 1.0.0 and later versions of the local package forward each request to the hosted server, so the same plans apply. With `args: ['-y', '@taskade/mcp-server', '--legacy']`, it serves the tools of version 0.2, which work with a personal access token on any plan.
 
 Use `@taskade/mastra` when you want a small, fixed set of tools with bounded replies on any Taskade plan. Only `taskadePromptAgent` uses AI credits. Use the MCP server when you want every Taskade tool.
 
