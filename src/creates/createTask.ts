@@ -64,9 +64,13 @@ type CreateAssigneeResponse = CreateAssigneeResponseOk | CreateAssigneeResponseE
 const taskDueDateReqVariables = (z: ZObject, bundle: Bundle) => {
   const  zapierProfileTimezone = bundle.meta.timezone ?? 'Etc/UTC';
 
+  // An optional field the Zap maps to a blank value arrives as '', not null.
+  const hasStart = bundle.inputData.start_date != null && bundle.inputData.start_date !== '';
+  const hasEnd = bundle.inputData.end_date != null && bundle.inputData.end_date !== '';
+
   let date: DateRange | null = null;
 
-  if (bundle.inputData.start_date != null && bundle.inputData.end_date == null) {
+  if (hasStart && !hasEnd) {
     const startMoment = moment.tz(bundle.inputData.start_date, zapierProfileTimezone);
     date = {
       start: {
@@ -75,7 +79,7 @@ const taskDueDateReqVariables = (z: ZObject, bundle: Bundle) => {
         timezone: zapierProfileTimezone,
       },
     };
-  } else if (bundle.inputData.start_date != null && bundle.inputData.end_date != null) {
+  } else if (hasStart && hasEnd) {
     const startMoment = moment.tz(bundle.inputData.start_date, zapierProfileTimezone);
     date = {
       start: {
@@ -90,7 +94,7 @@ const taskDueDateReqVariables = (z: ZObject, bundle: Bundle) => {
       time: endMoment.format('HH:mm:ss'),
       timezone: zapierProfileTimezone,
     };
-  } else if (bundle.inputData.start_date == null && bundle.inputData.end_date != null) {
+  } else if (!hasStart && hasEnd) {
     const startMoment = moment.tz(bundle.inputData.end_date, zapierProfileTimezone);
     date = {
       start: {
