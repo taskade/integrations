@@ -110,6 +110,26 @@ describe('action: create_task', () => {
     });
   });
 
+  it('uses the end date as the start when the start date is empty', async () => {
+    const { z, calls } = fakeZ({ ok: true, item: [{ id: 'task-1' }] });
+    await CreateTask.operation.perform(
+      z,
+      fakeBundle({
+        meta: { timezone: 'Etc/UTC' },
+        inputData: {
+          project_id: 'project-1',
+          content: 'Send the proposal',
+          start_date: '',
+          end_date: '2026-12-21T15:30:00Z',
+        },
+      }),
+    );
+    expect(calls).toHaveLength(2);
+    expect(JSON.parse(calls[1].body ?? '{}')).toEqual({
+      start: { date: '2026-12-21', time: '15:30:00', timezone: 'Etc/UTC' },
+    });
+  });
+
   it('adds no date when both optional dates are empty', async () => {
     const { z, calls } = fakeZ({ ok: true, item: [{ id: 'task-1' }] });
     await CreateTask.operation.perform(
