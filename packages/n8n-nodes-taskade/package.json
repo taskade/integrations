@@ -60,7 +60,7 @@
     ]
   },
   "devDependencies": {
-    "@n8n/node-cli": "0.57.4",
+    "@n8n/node-cli": "1.7.3",
     "eslint": "9.29.0",
     "n8n-workflow": "2.49.1",
     "typescript": "5.9.3",
