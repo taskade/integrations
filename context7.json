@@ -1,0 +1,15 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Taskade Integrations",
+  "description": "Source code of the official Taskade app for Zapier, the Taskade apps for Make and Dify, the Taskade toolkits for LangChain and Mastra, step-by-step recipes and a Node.js starter, on the public Taskade API and signed webhooks.",
+  "folders": ["docs", "examples/starter", "recipes", "packages"],
+  "excludeFolders": ["packages/n8n-nodes-taskade", "node_modules", "test", "tests"],
+  "excludeFiles": ["CHANGELOG.md", "CONTRIBUTING.md", "SUBMISSION.md", "PRIVACY.md", "requirements.txt"],
+  "rules": [
+    "The apps call the public Taskade API. The references are at https://www.taskade.com/docs/actions (Action API v2) and https://www.taskade.com/docs/rest (REST API v1).",
+    "Send a Taskade personal access token or an OAuth 2.0 access token in the Authorization: Bearer header. Keep the token in an environment variable, not in the code.",
+    "The Taskade event triggers, POST /webhooks and automations that start from a webhook need the Taskade Pro plan or higher. On other plans, the API answers 402.",
+    "The Taskade node for n8n is in its own repository, https://github.com/taskade/n8n-nodes-taskade. On self-hosted n8n, install the community node n8n-nodes-taskade.",
+    "To work in Taskade from an AI agent, connect to the hosted MCP server at https://www.taskade.com/mcp (Streamable HTTP, OAuth sign-in). It works on every Taskade plan, Free included."
+  ]
+}
