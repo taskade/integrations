@@ -27,7 +27,8 @@
     "directory": "packages/mastra-taskade"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "@taskade:registry": "https://registry.npmjs.org/"
   },
   "type": "module",
   "main": "./dist/index.cjs",

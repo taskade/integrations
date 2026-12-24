@@ -186,7 +186,7 @@ The first publish creates the project, and the pending publisher becomes a norma
    npm publish mastra-first/taskade-mastra-0.1.0.tgz --access public --@taskade:registry=https://registry.npmjs.org/
    ```
 
-   The `--@taskade:registry` flag sends the package to the public registry also when your npm config maps the `@taskade` scope to another registry. This version has no provenance statement, because npm makes one only in CI.
+   The `--@taskade:registry` flag sends the package to the public registry also when your npm config maps the `@taskade` scope to another registry. `publishConfig` in `package.json` sets the same registry. This version has no provenance statement, because npm makes one only in CI. Do not push the tag `mastra-taskade-v0.1.0`: npm refuses a version that exists. The first tag is for the next version.
 
 3. When the next version is ready to tag, open `@taskade/mastra` on npmjs.com, then **Settings** > **Trusted Publisher** > **GitHub Actions**, and fill in the form:
 
