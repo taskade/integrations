@@ -97,8 +97,8 @@ jobs:
 
   publish:
     needs: [test, build]
-    # A tag push, or a manual run with dry_run cleared. A dry run never gets here.
-    if: github.event_name == 'push' || !inputs.dry_run
+    # A tag push, or a manual run with dry_run cleared. A dry run or a fork never gets here.
+    if: github.repository == 'taskade/integrations' && (github.event_name == 'push' || !inputs.dry_run)
     runs-on: ubuntu-latest
     environment: pypi
     permissions:

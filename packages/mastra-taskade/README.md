@@ -4,17 +4,15 @@
 
 The tools call the [Taskade Action API v2](https://www.taskade.com/docs) with a personal access token. A Mastra agent can then read and write the workspaces, projects, tasks and AI agents of your Taskade account.
 
-The tools work with a personal access token on every Taskade plan. `taskadePromptAgent` uses AI credits, and the Free plan has no monthly AI credits. Refer to [Taskade pricing](https://www.taskade.com/pricing).
+The tools work with a personal access token on every Taskade plan. `taskadePromptAgent` uses AI credits. Refer to [Taskade pricing](https://www.taskade.com/pricing).
 
 ## Install
-
-The package is not on npm yet. The first release on npm follows the merge of this package. After that release, this command installs it:
 
 ```bash
 npm install @taskade/mastra @mastra/core zod
 ```
 
-Until then, build the package from a clone of this repository:
+You can also build the package from a clone of the repository:
 
 ```bash
 git clone https://github.com/taskade/integrations.git
@@ -93,7 +91,7 @@ When the API refuses a call, the tool throws a `TaskadeApiError` with the operat
 
 When no reply comes, for example after a network failure or a timeout, the tool throws an error with only the operation and the error class name, for example `Taskade API listSpaces request failed (TimeoutError). No reply came within 120000 ms.` The original error can hold the request headers, so the tool does not pass on its message or its cause. No error from the tools contains the API key.
 
-The API allows 40 requests per 60 seconds for each IP address. Over the limit, the error has the `Retry-After` seconds from the API.
+The API limits the rate of requests. Over the limit, the error has the `Retry-After` seconds from the API.
 
 ## Options
 

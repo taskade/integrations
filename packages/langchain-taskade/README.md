@@ -10,7 +10,7 @@ The tools call the public [Taskade Action API v2](https://www.taskade.com/docs) 
 pip install langchain-taskade
 ```
 
-It needs Python 3.10 or later and `langchain-core` 1.x. Until the first release is on PyPI, install it from a clone of this repository:
+It needs Python 3.10 or later and `langchain-core` 1.x. You can also install it from a clone of the repository:
 
 ```bash
 git clone https://github.com/taskade/integrations.git
