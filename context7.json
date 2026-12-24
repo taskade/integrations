@@ -9,7 +9,7 @@
     "The apps call the public Taskade API. The references are at https://www.taskade.com/docs/actions (Action API v2) and https://www.taskade.com/docs/rest (REST API v1).",
     "Send a Taskade personal access token or an OAuth 2.0 access token in the Authorization: Bearer header. Keep the token in an environment variable, not in the code.",
     "The Taskade event triggers, POST /webhooks and automations that start from a webhook need the Taskade Pro plan or higher. On other plans, the API answers 402.",
-    "The Taskade node for n8n is in its own repository, https://github.com/taskade/n8n-nodes-taskade. On self-hosted n8n, install the community node n8n-nodes-taskade.",
+    "The Taskade node for n8n is in its own repository, https://github.com/taskade/n8n-nodes-taskade. On self-hosted n8n, install the community node n8n-nodes-taskade. On n8n 3, set the environment variable N8N_UNVERIFIED_PACKAGES_ENABLED=true first, because n8n has not verified the node yet.",
     "To work in Taskade from an AI agent, connect to the hosted MCP server at https://www.taskade.com/mcp (Streamable HTTP, OAuth sign-in). It works on every Taskade plan, Free included."
   ]
 }
