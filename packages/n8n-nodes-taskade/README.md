@@ -13,7 +13,7 @@ The official [Taskade](https://www.taskade.com) node for [n8n](https://n8n.io). 
 ## Installation
 
 - **n8n Cloud and self-hosted, verified node:** open the nodes panel, search for **Taskade**, and install it. (This is available after n8n approves the node.)
-- **Self-hosted, community node:** go to **Settings > Community Nodes > Install**, and enter `n8n-nodes-taskade`. Refer to the [n8n community nodes guide](https://docs.n8n.io/integrations/community-nodes/installation-and-management).
+- **Self-hosted, community node:** go to **Instance settings > Community nodes > Install**, and enter `n8n-nodes-taskade`. On n8n 3, set the environment variable `N8N_UNVERIFIED_PACKAGES_ENABLED=true` first. The [new repository](https://github.com/taskade/n8n-nodes-taskade#installation) has the full steps.
 
 ## Credentials
 

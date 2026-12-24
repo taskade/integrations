@@ -1,6 +1,6 @@
 # Use Taskade with n8n today
 
-The Taskade node for n8n is on npm as [`n8n-nodes-taskade`](https://www.npmjs.com/package/n8n-nodes-taskade). On self-hosted n8n, install it as a community node: see [its README](../packages/n8n-nodes-taskade/README.md#installation). n8n has not verified the node yet, and [issue #17](https://github.com/taskade/integrations/issues/17) tracks that review. If you cannot install a community node, for example on n8n Cloud, connect n8n and Taskade with the built-in n8n nodes and a Taskade automation.
+The Taskade node for n8n is on npm as [`n8n-nodes-taskade`](https://www.npmjs.com/package/n8n-nodes-taskade). On self-hosted n8n, install it as a community node: see [its README](https://github.com/taskade/n8n-nodes-taskade#installation). On n8n 3, set the environment variable `N8N_UNVERIFIED_PACKAGES_ENABLED=true` first. n8n has not verified the node yet, and [issue #17](https://github.com/taskade/integrations/issues/17) tracks that review. If you cannot install a community node, for example on n8n Cloud, connect n8n and Taskade with the built-in n8n nodes and a Taskade automation.
 
 **Who it is for:** n8n users who want a workflow to read or write Taskade without the Taskade node.
 
