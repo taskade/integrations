@@ -162,16 +162,16 @@ A new instant trigger needs a new public webhook event first. [#10](https://gith
 
 ## Zapier app reference
 
-Task Due and the five triggers on the public webhook-subscription API are instant. The triggers on the public webhook-subscription API need a Taskade Pro plan or higher. New AI Agent is a polling trigger: Zapier checks for new agents on the schedule of your Zapier plan, and it does not need Pro. Actions and searches do not need Pro. Run AI Agent and Generate AI Agent use AI credits, and Run Automation needs an automation with a webhook trigger, which also needs Pro.
+Task Due and the five triggers on the signed public webhook API are instant. The triggers on the signed public webhook API need a Taskade Pro plan or higher. New AI Agent is a polling trigger: Zapier checks for new agents on the schedule of your Zapier plan, and it does not need Pro. Actions and searches do not need Pro. Run AI Agent and Generate AI Agent use AI credits, and Run Automation needs an automation with a webhook trigger, which also needs Pro.
 
 | Type | Name | Key | Notes |
 |---|---|---|---|
 | Trigger | Task Due | `task_due` | Fires when a task is due. Uses Taskade-internal webhook routes. |
-| Trigger | New Comment | `new_comment` | Public webhook-subscription API (`POST /api/v2/subscribeWebhook`) |
-| Trigger | Task Assigned | `task_assigned` | Public webhook-subscription API |
-| Trigger | New Project | `new_project` | Public webhook-subscription API |
-| Trigger | Project Assigned | `project_assigned` | Public webhook-subscription API |
-| Trigger | Member Joined Project | `project_joined` | Public webhook-subscription API |
+| Trigger | New Comment | `new_comment` | Signed public webhook API (`POST /api/v2/webhooks`) |
+| Trigger | Task Assigned | `task_assigned` | Signed public webhook API |
+| Trigger | New Project | `new_project` | Signed public webhook API |
+| Trigger | Project Assigned | `project_assigned` | Signed public webhook API |
+| Trigger | Member Joined Project | `project_joined` | Signed public webhook API |
 | Trigger | New AI Agent | `new_agent` | Polling. Reads one page of 100 AI agents of one folder, one request for each poll. In a folder with more than 100 agents, only the agents of that page can start the Zap |
 | Action | Create Task | `create_task` | Splits content over 2000 characters into sibling tasks |
 | Action | Complete Task | `complete_task` | Can also reopen a task |
@@ -205,7 +205,7 @@ Hidden dropdown helpers (not user-facing): `get_all_spaces`, `get_all_projects`,
 
 Auth: OAuth2 (`www.taskade.com/oauth2/*`). The API also accepts [personal access tokens](https://www.taskade.com/settings/api) (`Authorization: Bearer tskdp_…`), which the n8n node, the Make app and local tests use.
 
-> Note: only `task_due` still uses Taskade-internal webhook routes. The other instant triggers use the public webhook-subscription API, so other platforms can subscribe to the same events.
+> Note: only `task_due` still uses Taskade-internal webhook routes. The other instant triggers use the signed public webhook API, so other platforms can subscribe to the same events.
 
 ## Release
 

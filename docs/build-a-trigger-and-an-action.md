@@ -131,42 +131,51 @@ The factory writes the four functions that Zapier calls for a hook trigger:
 
 ```ts
   const performSubscribe = async (z: ZObject, bundle: Bundle) => {
-    const response = await request(z, bundle, {
-      method: 'POST',
-      path: '/subscribeWebhook',
-      version: 'v2',
-      body: { targetUrl: bundle.targetUrl, triggerType: options.triggerType },
-    });
-    const data: ApiResponse = parseOk(z, response.json);
-    return data; // { ok: true, hookId } -> stored as bundle.subscribeData
+    const subscribeOnce = () =>
+      request(z, bundle, {
+        method: 'POST',
+        path: '/webhooks',
+        version: 'v2',
+        body: { targetUrl: bundle.targetUrl, events: [options.triggerType] },
+        skipThrowForStatus: true,
+      });
+    ...
+    // Stored as bundle.subscribeData for unsubscribe and signature verification.
+    return { ...data, targetUrl: bundle.targetUrl };
   };
 
   const performUnsubscribe = async (z: ZObject, bundle: Bundle) => {
+    ...
     const response = await request(z, bundle, {
-      method: 'POST',
-      path: '/unsubscribeWebhook',
+      method: 'DELETE',
+      path: `/webhooks/${encodeURIComponent(targetUrl)}`,
       version: 'v2',
-      // @ts-ignore subscribeData is populated by Zapier with performSubscribe's result
-      body: { hookId: bundle.subscribeData.hookId },
     });
     return parseOk(z, response.json);
   };
 
-  const perform = async (z: ZObject, bundle: Bundle) => [bundle.cleanedRequest];
+  const perform = async (z: ZObject, bundle: Bundle) => {
+    ...
+    if (typeof secret === 'string' && secret.length > 0) {
+      ...
+      if (!isValidSignature(secret, rawBody, timestamp, signature)) {
+        throw new z.errors.Error('Invalid webhook signature.', 'invalid_signature', 401);
+      }
+    }
+    return [bundle.cleanedRequest];
+  };
 
-  // No public list endpoint exists for historical events; return the
-  // documented sample so users can set up their Zap before the first delivery.
   const performList = async () => [options.sample];
 ```
 
 | Function | When Zapier calls it | What it does here |
 |---|---|---|
-| `performSubscribe` | The user turns the Zap on | Registers the Zap URL for the event with [`POST /subscribeWebhook`](https://www.taskade.com/docs/actions/subscribe-webhook) |
-| `performUnsubscribe` | The user turns the Zap off | Removes the registration with [`POST /unsubscribeWebhook`](https://www.taskade.com/docs/actions/unsubscribe-webhook) |
-| `perform` | Taskade sends an event | Returns the delivery as one trigger result |
+| `performSubscribe` | The user turns the Zap on | Registers the Zap URL for the event with [`POST /webhooks`](https://www.taskade.com/docs/actions/webhooks-post) and stores the signing secret and target URL in `bundle.subscribeData` |
+| `performUnsubscribe` | The user turns the Zap off | Removes the registration with `DELETE /webhooks/{id}` where `{id}` is the URL-encoded target URL (and falls back to `/unsubscribeWebhook` for legacy Zaps that only hold a `hookId`) |
+| `perform` | Taskade sends an event | Verifies `X-Taskade-Signature-V2` and `X-Taskade-Timestamp` against the raw body when a signing secret is stored, then returns the delivery as one trigger result |
 | `performList` | The user tests the trigger in the Zap editor | Returns the sample |
 
-The API docs mark `subscribeWebhook` and `unsubscribeWebhook` as deprecated. Their replacement is the signed [`POST /webhooks`](https://www.taskade.com/docs/actions/webhooks-post) API. The [n8n trigger](#the-n8n-trigger) uses it. The Zapier triggers still use the older pair, and they still work.
+The five public-webhook triggers use the signed [`POST /webhooks`](https://www.taskade.com/docs/actions/webhooks-post) API, matching the [n8n trigger](#the-n8n-trigger). If the target URL is already registered, `performSubscribe` deletes the old registration and retries once; it also rejects a response without a signing secret. Zapier prefixes custom headers in `bundle.rawRequest.headers` with `Http-` and Camel-Cases them (such as `Http-X-Taskade-Signature-V2`), so `perform` checks both prefixed and plain header names. A Zap subscribed on a Free or Starter plan receives HTTP `402` from `POST /webhooks`, which `performSubscribe` surfaces directly as an error.
 
 Webhook triggers need a Taskade Pro plan or higher. The description of each trigger says so, and a test checks it.
 
