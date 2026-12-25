@@ -20,8 +20,8 @@ jobs:
       DIFY_CLI_VERSION: 0.6.16
       DIFY_CLI_SHA256: f7778a1a9b3631e8716cd6d9071368d61bbece4bb2b2103bb1d9705ff1723a39
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           # The Dify plugin runtime runs Python 3.12.
           python-version: '3.12'
