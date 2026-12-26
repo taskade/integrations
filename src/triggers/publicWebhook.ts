@@ -106,6 +106,19 @@ interface WebhookSubscribeData {
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   value != null && typeof value === 'object' && !Array.isArray(value);
 
+const parseSignedPayload = (z: ZObject, rawBody: string): Record<string, unknown> => {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawBody);
+  } catch {
+    throw new z.errors.Error('Invalid webhook payload.', 'invalid_payload', 400);
+  }
+  if (!isPlainObject(parsed)) {
+    throw new z.errors.Error('Invalid webhook payload.', 'invalid_payload', 400);
+  }
+  return parsed;
+};
+
 /**
  * Factory for instant triggers backed by Taskade's signed public webhook API
  * (`POST /api/v2/webhooks` and `DELETE /api/v2/webhooks/{id}`). One definition
@@ -193,22 +206,25 @@ export const makePublicWebhookTrigger = (options: PublicWebhookTriggerOptions) =
   const perform = async (z: ZObject, bundle: Bundle) => {
     const subscribeData = bundle.subscribeData as WebhookSubscribeData | undefined;
     const secret = subscribeData?.secret;
+    let payload: unknown = bundle.cleanedRequest;
     if (typeof secret === 'string' && secret.length > 0) {
       const signature = readHeader(bundle.rawRequest?.headers, 'x-taskade-signature-v2');
       const timestamp = readHeader(bundle.rawRequest?.headers, 'x-taskade-timestamp');
-      const rawBody =
-        typeof bundle.rawRequest?.content === 'string'
-          ? bundle.rawRequest.content
-          : JSON.stringify(bundle.cleanedRequest ?? {});
+      const rawContent = bundle.rawRequest?.content;
+      const hasRawContent = typeof rawContent === 'string';
+      const rawBody = hasRawContent ? rawContent : JSON.stringify(bundle.cleanedRequest ?? {});
       if (!isValidSignature(secret, rawBody, timestamp, signature)) {
         throw new z.errors.Error('Invalid webhook signature.', 'invalid_signature', 401);
       }
+      if (hasRawContent) {
+        payload = parseSignedPayload(z, rawBody);
+      }
     }
-    const payload =
-      options.normalizePayload && isPlainObject(bundle.cleanedRequest)
-        ? options.normalizePayload(bundle.cleanedRequest)
-        : bundle.cleanedRequest;
-    return [payload];
+    const normalized =
+      options.normalizePayload && isPlainObject(payload)
+        ? options.normalizePayload(payload)
+        : payload;
+    return [normalized];
   };
 
   // No public list endpoint exists for historical events; return the

@@ -305,6 +305,55 @@ describe('trigger: new_comment', () => {
     expect(result).toEqual([delivery]);
   });
 
+  it('ignores unsigned cleanedRequest fields when a signed rawRequest.content body is verified', async () => {
+    const { z } = fakeZ({});
+    const signedDelivery = NewComment.operation.sample;
+    const rawBody = JSON.stringify(signedDelivery);
+    const timestamp = String(Math.floor(Date.now() / 1000));
+    const result = await NewComment.operation.perform(
+      z,
+      fakeBundle({
+        cleanedRequest: {
+          ...signedDelivery,
+          commentBody: 'unsigned query override',
+          injectedQueryParam: 'evil',
+        },
+        subscribeData: { targetUrl: TARGET_URL, secret: 'whsec_test_123' },
+        rawRequest: {
+          content: rawBody,
+          headers: {
+            'Http-X-Taskade-Timestamp': timestamp,
+            'Http-X-Taskade-Signature-V2': sign('whsec_test_123', timestamp, rawBody),
+          },
+        },
+      }),
+    );
+    expect(result).toEqual([signedDelivery]);
+  });
+
+  it('rejects a signed delivery whose rawRequest.content is not a JSON object', async () => {
+    const { z } = fakeZ({});
+    const timestamp = String(Math.floor(Date.now() / 1000));
+    for (const rawBody of ['not-json', JSON.stringify(['array-payload'])]) {
+      await expect(
+        NewComment.operation.perform(
+          z,
+          fakeBundle({
+            cleanedRequest: NewComment.operation.sample,
+            subscribeData: { targetUrl: TARGET_URL, secret: 'whsec_test_123' },
+            rawRequest: {
+              content: rawBody,
+              headers: {
+                'Http-X-Taskade-Timestamp': timestamp,
+                'Http-X-Taskade-Signature-V2': sign('whsec_test_123', timestamp, rawBody),
+              },
+            },
+          }),
+        ),
+      ).rejects.toMatchObject({ code: 'invalid_payload', status: 400 });
+    }
+  });
+
   it('rejects a signed delivery when X-Taskade-Signature-V2 is wrong', async () => {
     const { z } = fakeZ({});
     const delivery = NewComment.operation.sample;
@@ -480,6 +529,44 @@ describe('trigger: task_assigned', () => {
       assignerName: 'Ada Lovelace',
       assignedNodes: [assignedNode],
     });
+  });
+
+  it('normalizes the verified raw body and drops unsigned cleanedRequest fields on task_assigned', async () => {
+    const { z } = fakeZ({});
+    const signedDelivery = {
+      projectId: 'F6Rsgnp1h8sd5w5Q',
+      projectName: 'Launch plan',
+      assignerName: 'Ada Lovelace',
+      assignedNodes: [assignedNode],
+    };
+    const rawBody = JSON.stringify(signedDelivery);
+    const timestamp = String(Math.floor(Date.now() / 1000));
+    const result = await TaskAssigned.operation.perform(
+      z,
+      fakeBundle({
+        cleanedRequest: {
+          ...signedDelivery,
+          nodes: [{ nodeId: 'spoofed', nodeText: 'Injected', isCompleted: true }],
+          unsignedParam: 'query-value',
+        },
+        subscribeData: { targetUrl: TARGET_URL, secret: 'whsec_test_123' },
+        rawRequest: {
+          content: rawBody,
+          headers: {
+            'Http-X-Taskade-Timestamp': timestamp,
+            'Http-X-Taskade-Signature-V2': sign('whsec_test_123', timestamp, rawBody),
+          },
+        },
+      }),
+    );
+    expect(result).toEqual([
+      {
+        projectId: 'F6Rsgnp1h8sd5w5Q',
+        projectName: 'Launch plan',
+        assignerName: 'Ada Lovelace',
+        nodes: [assignedNode],
+      },
+    ]);
   });
 
   it('verifies the signed assignedNodes payload before normalizing when rawRequest.content is absent', async () => {
