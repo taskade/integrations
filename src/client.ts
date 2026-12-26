@@ -28,6 +28,7 @@ interface RequestOptions {
   version?: 'v1' | 'v2';
   body?: unknown;
   params?: Record<string, string | undefined>;
+  skipThrowForStatus?: boolean;
 }
 
 /**
@@ -47,6 +48,7 @@ export const request = async (z: ZObject, bundle: Bundle, opts: RequestOptions) 
     },
     params: opts.params,
     body: opts.body != null ? JSON.stringify(opts.body) : undefined,
+    ...(opts.skipThrowForStatus ? { skipThrowForStatus: true } : {}),
   });
 };
 
