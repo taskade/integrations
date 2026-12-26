@@ -434,6 +434,129 @@ describe('trigger: new_comment', () => {
   });
 });
 
+describe('trigger: task_assigned', () => {
+  const assignedNode = {
+    nodeId: '3f1c2d5e-1b2a-4c3d-9e8f-0a1b2c3d4e5f',
+    nodeText: 'Send the launch brief',
+    isCompleted: false,
+    assignees: ['lin'],
+  };
+
+  it('normalizes assignedNodes to nodes after verifying a signed delivery', async () => {
+    const { z } = fakeZ({});
+    const signedDelivery = {
+      projectId: 'F6Rsgnp1h8sd5w5Q',
+      projectName: 'Launch plan',
+      assignerName: 'Ada Lovelace',
+      assignedNodes: [assignedNode],
+    };
+    const rawBody = JSON.stringify(signedDelivery);
+    const timestamp = String(Math.floor(Date.now() / 1000));
+    const result = await TaskAssigned.operation.perform(
+      z,
+      fakeBundle({
+        cleanedRequest: signedDelivery,
+        subscribeData: { targetUrl: TARGET_URL, secret: 'whsec_test_123' },
+        rawRequest: {
+          content: rawBody,
+          headers: {
+            'Http-X-Taskade-Timestamp': timestamp,
+            'Http-X-Taskade-Signature-V2': sign('whsec_test_123', timestamp, rawBody),
+          },
+        },
+      }),
+    );
+    expect(result).toEqual([
+      {
+        projectId: 'F6Rsgnp1h8sd5w5Q',
+        projectName: 'Launch plan',
+        assignerName: 'Ada Lovelace',
+        nodes: [assignedNode],
+      },
+    ]);
+    expect(signedDelivery).toEqual({
+      projectId: 'F6Rsgnp1h8sd5w5Q',
+      projectName: 'Launch plan',
+      assignerName: 'Ada Lovelace',
+      assignedNodes: [assignedNode],
+    });
+  });
+
+  it('verifies the signed assignedNodes payload before normalizing when rawRequest.content is absent', async () => {
+    const { z } = fakeZ({});
+    const signedDelivery = {
+      projectId: 'F6Rsgnp1h8sd5w5Q',
+      projectName: 'Launch plan',
+      assignerName: 'Ada Lovelace',
+      assignedNodes: [assignedNode],
+    };
+    const rawBody = JSON.stringify(signedDelivery);
+    const timestamp = String(Math.floor(Date.now() / 1000));
+    const result = await TaskAssigned.operation.perform(
+      z,
+      fakeBundle({
+        cleanedRequest: signedDelivery,
+        subscribeData: { targetUrl: TARGET_URL, secret: 'whsec_test_123' },
+        rawRequest: {
+          headers: {
+            'Http-X-Taskade-Timestamp': timestamp,
+            'Http-X-Taskade-Signature-V2': sign('whsec_test_123', timestamp, rawBody),
+          },
+        },
+      }),
+    );
+    expect(result).toEqual([
+      {
+        projectId: 'F6Rsgnp1h8sd5w5Q',
+        projectName: 'Launch plan',
+        assignerName: 'Ada Lovelace',
+        nodes: [assignedNode],
+      },
+    ]);
+  });
+
+  it('preserves legacy unsigned deliveries that already use nodes', async () => {
+    const { z } = fakeZ({});
+    const legacyDelivery = TaskAssigned.operation.sample;
+    const result = await TaskAssigned.operation.perform(
+      z,
+      fakeBundle({ cleanedRequest: legacyDelivery }),
+    );
+    expect(result).toEqual([legacyDelivery]);
+  });
+
+  it('normalizes an empty assignedNodes array and keeps existing nodes when both are present', async () => {
+    const { z } = fakeZ({});
+    const emptySigned = {
+      projectId: 'F6Rsgnp1h8sd5w5Q',
+      projectName: 'Launch plan',
+      assignerName: 'Ada Lovelace',
+      assignedNodes: [],
+    };
+    expect(
+      await TaskAssigned.operation.perform(z, fakeBundle({ cleanedRequest: emptySigned })),
+    ).toEqual([
+      {
+        projectId: 'F6Rsgnp1h8sd5w5Q',
+        projectName: 'Launch plan',
+        assignerName: 'Ada Lovelace',
+        nodes: [],
+      },
+    ]);
+
+    const bothFields = {
+      projectId: 'F6Rsgnp1h8sd5w5Q',
+      projectName: 'Launch plan',
+      assignerName: 'Ada Lovelace',
+      nodes: [assignedNode],
+      assignedNodes: [],
+    };
+    expect(
+      await TaskAssigned.operation.perform(z, fakeBundle({ cleanedRequest: bothFields })),
+    ).toEqual([bothFields]);
+  });
+});
+
 describe('action: create_task', () => {
   it('creates the task at the end of the project and returns its ID', async () => {
     const { z, calls } = fakeZ({ ok: true, item: [{ id: 'task-1' }] });

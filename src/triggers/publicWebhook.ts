@@ -103,6 +103,9 @@ interface WebhookSubscribeData {
   webhook?: { id?: string; url?: string };
 }
 
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+  value != null && typeof value === 'object' && !Array.isArray(value);
+
 /**
  * Factory for instant triggers backed by Taskade's signed public webhook API
  * (`POST /api/v2/webhooks` and `DELETE /api/v2/webhooks/{id}`). One definition
@@ -121,6 +124,7 @@ interface PublicWebhookTriggerOptions {
   triggerType: string;
   sample: Record<string, unknown>;
   outputFields: Array<Record<string, unknown>>;
+  normalizePayload?: (payload: Record<string, unknown>) => Record<string, unknown>;
 }
 
 export const makePublicWebhookTrigger = (options: PublicWebhookTriggerOptions) => {
@@ -200,7 +204,11 @@ export const makePublicWebhookTrigger = (options: PublicWebhookTriggerOptions) =
         throw new z.errors.Error('Invalid webhook signature.', 'invalid_signature', 401);
       }
     }
-    return [bundle.cleanedRequest];
+    const payload =
+      options.normalizePayload && isPlainObject(bundle.cleanedRequest)
+        ? options.normalizePayload(bundle.cleanedRequest)
+        : bundle.cleanedRequest;
+    return [payload];
   };
 
   // No public list endpoint exists for historical events; return the
@@ -259,12 +267,24 @@ export const NewComment = makePublicWebhookTrigger({
   ],
 });
 
+const normalizeTaskAssignedPayload = (
+  payload: Record<string, unknown>,
+): Record<string, unknown> => {
+  // Only map when the legacy nodes field is absent.
+  if (payload.nodes != null || !Array.isArray(payload.assignedNodes)) {
+    return payload;
+  }
+  const { assignedNodes, ...rest } = payload;
+  return { ...rest, nodes: assignedNodes };
+};
+
 export const TaskAssigned = makePublicWebhookTrigger({
   key: 'task_assigned',
   noun: 'Task Assignment',
   label: 'Task Assigned',
   description: 'Triggers when someone assigns a task in a Taskade project. Requires a Taskade Pro plan or higher.',
   triggerType: 'task.assigned',
+  normalizePayload: normalizeTaskAssignedPayload,
   sample: {
     projectName: 'Customer Projects',
     projectId: 'A1b2C3d4E5f6G7h8',
