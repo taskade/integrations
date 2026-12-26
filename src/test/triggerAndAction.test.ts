@@ -15,23 +15,30 @@ import {
 // They run each perform function with a stand-in for the Zapier `z` object, so
 // they need no network and no Taskade account.
 
+const createFakeErrorClass = () =>
+  class extends Error {
+    code?: string;
+    status?: number;
+    constructor(message?: string, code?: string, errorStatus?: number) {
+      super(message);
+      this.code = code;
+      this.status = errorStatus;
+    }
+  };
+
 const fakeZ = (json: unknown, status = 200) => {
   const calls: Array<{ url: string; method: string; body?: string; skipThrowForStatus?: boolean }> = [];
+  const FakeError = createFakeErrorClass();
   const z = {
     request: async (options: { url: string; method: string; body?: string; skipThrowForStatus?: boolean }) => {
       calls.push(options);
+      if (status >= 400 && !options.skipThrowForStatus) {
+        throw new FakeError(`Unexpected status code ${status}`, 'ResponseError', status);
+      }
       return { status, json };
     },
     errors: {
-      Error: class extends Error {
-        code?: string;
-        status?: number;
-        constructor(message?: string, code?: string, errorStatus?: number) {
-          super(message);
-          this.code = code;
-          this.status = errorStatus;
-        }
-      },
+      Error: FakeError,
     },
   } as unknown as ZObject;
   return { z, calls };
@@ -39,24 +46,21 @@ const fakeZ = (json: unknown, status = 200) => {
 
 const fakeZSequence = (responses: Array<{ status?: number; json: unknown }>) => {
   const calls: Array<{ url: string; method: string; body?: string; skipThrowForStatus?: boolean }> = [];
+  const FakeError = createFakeErrorClass();
   let index = 0;
   const z = {
     request: async (options: { url: string; method: string; body?: string; skipThrowForStatus?: boolean }) => {
       calls.push(options);
       const next = responses[Math.min(index, responses.length - 1)];
       index += 1;
-      return { status: next.status ?? 200, json: next.json };
+      const status = next.status ?? 200;
+      if (status >= 400 && !options.skipThrowForStatus) {
+        throw new FakeError(`Unexpected status code ${status}`, 'ResponseError', status);
+      }
+      return { status, json: next.json };
     },
     errors: {
-      Error: class extends Error {
-        code?: string;
-        status?: number;
-        constructor(message?: string, code?: string, errorStatus?: number) {
-          super(message);
-          this.code = code;
-          this.status = errorStatus;
-        }
-      },
+      Error: FakeError,
     },
   } as unknown as ZObject;
   return { z, calls };
@@ -173,6 +177,50 @@ describe('trigger: new_comment', () => {
     expect(calls[2].url).toBe('https://www.taskade.com/api/v2/webhooks');
   });
 
+  it('surfaces the recovery DELETE failure without retrying when deleting a duplicate fails', async () => {
+    const { z, calls } = fakeZSequence([
+      { status: 409, json: { ok: false, message: 'Webhook already exists' } },
+      { status: 403, json: { ok: false, code: 'forbidden', message: 'Missing webhooks scope.' } },
+      { status: 409, json: { ok: false, message: 'Webhook already exists' } },
+    ]);
+    await expect(
+      NewComment.operation.performSubscribe(z, fakeBundle({ targetUrl: TARGET_URL })),
+    ).rejects.toMatchObject({
+      message: 'Missing webhooks scope.',
+      code: 'forbidden',
+      status: 403,
+    });
+    expect(calls).toHaveLength(2);
+    expect(calls[0].method).toBe('POST');
+    expect(calls[1].method).toBe('DELETE');
+  });
+
+  it('retries creation when recovery DELETE returns 404 because the webhook is already gone', async () => {
+    const { z, calls } = fakeZSequence([
+      { status: 409, json: { ok: false, message: 'Webhook already exists' } },
+      { status: 404, json: { ok: false, message: 'Webhook not found' } },
+      {
+        status: 200,
+        json: {
+          ok: true,
+          webhook: { id: TARGET_URL, url: TARGET_URL, events: ['comment.created'] },
+          secret: 'whsec_after_404',
+        },
+      },
+    ]);
+    const result = await NewComment.operation.performSubscribe(
+      z,
+      fakeBundle({ targetUrl: TARGET_URL }),
+    );
+    expect(result).toEqual({
+      ok: true,
+      webhook: { id: TARGET_URL, url: TARGET_URL, events: ['comment.created'] },
+      secret: 'whsec_after_404',
+      targetUrl: TARGET_URL,
+    });
+    expect(calls).toHaveLength(3);
+  });
+
   it('unsubscribes through DELETE /api/v2/webhooks/{id} using the encoded target URL', async () => {
     const { z, calls } = fakeZ({ ok: true, deleted: true });
     await NewComment.operation.performUnsubscribe(
@@ -181,7 +229,37 @@ describe('trigger: new_comment', () => {
     );
     expect(calls[0].url).toBe(`https://www.taskade.com/api/v2/webhooks/${ENCODED_TARGET_URL}`);
     expect(calls[0].method).toBe('DELETE');
+    expect(calls[0].skipThrowForStatus).toBe(true);
     expect(calls[0].body).toBeUndefined();
+  });
+
+  it('treats DELETE 404 as already removed when unsubscribing', async () => {
+    const { z, calls } = fakeZ({ ok: false, message: 'Webhook not found' }, 404);
+    const result = await NewComment.operation.performUnsubscribe(
+      z,
+      fakeBundle({ subscribeData: { targetUrl: TARGET_URL, secret: 'whsec_test_123' } }),
+    );
+    expect(result).toEqual({ ok: true, deleted: false });
+    expect(calls[0].url).toBe(`https://www.taskade.com/api/v2/webhooks/${ENCODED_TARGET_URL}`);
+    expect(calls[0].method).toBe('DELETE');
+    expect(calls[0].skipThrowForStatus).toBe(true);
+  });
+
+  it('surfaces non-404 HTTP errors when unsubscribing', async () => {
+    const { z } = fakeZ(
+      { ok: false, code: 'forbidden', message: 'Missing webhooks scope.' },
+      403,
+    );
+    await expect(
+      NewComment.operation.performUnsubscribe(
+        z,
+        fakeBundle({ subscribeData: { targetUrl: TARGET_URL, secret: 'whsec_test_123' } }),
+      ),
+    ).rejects.toMatchObject({
+      message: 'Missing webhooks scope.',
+      code: 'forbidden',
+      status: 403,
+    });
   });
 
   it('falls back to bundle.targetUrl when unsubscribing with no subscribeData', async () => {

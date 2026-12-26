@@ -61,6 +61,41 @@ const webhookPath = (targetUrl: string): string => `/webhooks/${encodeURICompone
 const isDuplicateWebhookError = (status: number, data: ApiResponse): boolean =>
   status === 409 || (typeof data.message === 'string' && /already exists/i.test(data.message));
 
+const throwApiError = (z: ZObject, status: number, data: ApiResponse): never => {
+  const errorStatus = status >= 400 ? status : 400;
+  const fallbackMessage =
+    errorStatus === 402
+      ? 'Taskade webhooks require a Pro plan or higher.'
+      : `Taskade API request failed with HTTP ${status}.`;
+  const fallbackCode = errorStatus === 402 ? 'payment_required' : 'http_error';
+  throw new z.errors.Error(
+    data.message || fallbackMessage,
+    String(data.code ?? fallbackCode),
+    errorStatus,
+  );
+};
+
+const deleteWebhook = async (
+  z: ZObject,
+  bundle: Bundle,
+  targetUrl: string,
+): Promise<ApiResponse> => {
+  const response = await request(z, bundle, {
+    method: 'DELETE',
+    path: webhookPath(targetUrl),
+    version: 'v2',
+    skipThrowForStatus: true,
+  });
+  if (response.status === 404) {
+    return { ok: true, deleted: false };
+  }
+  const data: ApiResponse = (response.json ?? {}) as ApiResponse;
+  if (response.status >= 400 || data.ok === false) {
+    throwApiError(z, response.status, data);
+  }
+  return data;
+};
+
 interface WebhookSubscribeData {
   hookId?: string | number;
   targetUrl?: string;
@@ -108,28 +143,13 @@ export const makePublicWebhookTrigger = (options: PublicWebhookTriggerOptions) =
       typeof bundle.targetUrl === 'string' &&
       bundle.targetUrl.length > 0
     ) {
-      await request(z, bundle, {
-        method: 'DELETE',
-        path: webhookPath(bundle.targetUrl),
-        version: 'v2',
-        skipThrowForStatus: true,
-      });
+      await deleteWebhook(z, bundle, bundle.targetUrl);
       response = await subscribeOnce();
       data = (response.json ?? {}) as ApiResponse;
     }
 
     if (response.status >= 400 || data.ok === false) {
-      const status = response.status >= 400 ? response.status : 400;
-      const fallbackMessage =
-        status === 402
-          ? 'Taskade webhooks require a Pro plan or higher.'
-          : `Taskade API request failed with HTTP ${response.status}.`;
-      const fallbackCode = status === 402 ? 'payment_required' : 'http_error';
-      throw new z.errors.Error(
-        data.message || fallbackMessage,
-        String(data.code ?? fallbackCode),
-        status,
-      );
+      throwApiError(z, response.status, data);
     }
 
     if (typeof data.secret !== 'string' || data.secret.length === 0) {
@@ -163,12 +183,7 @@ export const makePublicWebhookTrigger = (options: PublicWebhookTriggerOptions) =
       throw new z.errors.Error('Missing webhook target URL to unsubscribe.', 'invalid_input', 400);
     }
 
-    const response = await request(z, bundle, {
-      method: 'DELETE',
-      path: webhookPath(targetUrl),
-      version: 'v2',
-    });
-    return parseOk(z, response.json);
+    return deleteWebhook(z, bundle, targetUrl);
   };
 
   const perform = async (z: ZObject, bundle: Bundle) => {
